@@ -192,6 +192,45 @@ func TestGetDiffStat_WithOptions(t *testing.T) {
 	assert.Contains(t, receivedQuery, "fields=values.status")
 }
 
+func TestGetDiffStat_Topic(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name      string
+		merge     bool
+		topic     bool
+		wantTopic []string
+	}{
+		{"default two-dot", false, false, []string{"false"}},
+		{"explicit topic", false, true, []string{"true"}},
+		{"legacy merge uses server default", true, false, nil},
+		{"legacy merge with explicit topic", true, true, []string{"true"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			client, server := setupMockServer(func(w http.ResponseWriter, r *http.Request) {
+				query := r.URL.Query()
+				if query.Has("merge") {
+					http.Error(w, "merge is no longer supported", http.StatusGone)
+					return
+				}
+				assert.Equal(t, tt.wantTopic, query["topic"])
+				respondJSON(w, http.StatusOK, DiffStatRes{})
+			})
+			defer server.Close()
+
+			_, err := client.Repositories.Diff.GetDiffStat(&DiffStatOptions{
+				Owner:    "owner",
+				RepoSlug: "repo",
+				Spec:     "abc123..def456",
+				Merge:    tt.merge,
+				Topic:    tt.topic,
+			})
+			require.NoError(t, err)
+		})
+	}
+}
+
 func TestGetDiffStat_ErrorResponse(t *testing.T) {
 	t.Parallel()
 	client, server := setupMockServer(func(w http.ResponseWriter, r *http.Request) {
