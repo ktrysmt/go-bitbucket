@@ -2,7 +2,6 @@ package bitbucket
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/url"
 	"strings"
 )
@@ -285,8 +284,6 @@ func (p *Issues) CreateChange(ico *IssueChangesOptions) (interface{}, error) {
 	if err != nil {
 		return "", err
 	}
-
-	fmt.Printf("data %s", data)
 
 	return p.c.executeWithContext("POST", url.String(), string(data), ico.ctx)
 }
