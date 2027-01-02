@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -772,4 +773,85 @@ func TestNewOAuthWithRefreshTokenWithEndpoint(t *testing.T) {
 	assert.Equal(t, "/site/oauth2/access_token", receivedPath)
 	assert.Equal(t, "custom-refresh-token", accessToken)
 	assert.Equal(t, "custom-refresh-token", client.Auth.token.AccessToken)
+}
+
+// closeTracker records whether a response body has been closed.
+type closeTracker struct {
+	io.ReadCloser
+	closed *atomic.Int32
+}
+
+func (c closeTracker) Close() error {
+	c.closed.Add(1)
+	return c.ReadCloser.Close()
+}
+
+type trackingTransport struct {
+	opened, closed atomic.Int32
+}
+
+func (tr *trackingTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	resp, err := http.DefaultTransport.RoundTrip(req)
+	if err == nil {
+		tr.opened.Add(1)
+		resp.Body = closeTracker{resp.Body, &tr.closed}
+	}
+	return resp, err
+}
+
+func TestExecutePaginated_FollowingPages(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name       string
+		secondPage func(w http.ResponseWriter)
+		wantValues []interface{}
+		wantErr    string
+	}{
+		{"valid page", func(w http.ResponseWriter) {
+			respondJSON(w, http.StatusOK, paginatedResponse([]interface{}{"b"}))
+		}, []interface{}{"a", "b"}, ""},
+		{"truncated JSON", func(w http.ResponseWriter) {
+			_, _ = io.WriteString(w, `{"values": ["b"`)
+		}, nil, "/2.0/items?page=2: "},
+		{"not JSON", func(w http.ResponseWriter) {
+			_, _ = io.WriteString(w, `<html></html>`)
+		}, nil, "/2.0/items?page=2: "},
+		{"no content", func(w http.ResponseWriter) {
+			w.WriteHeader(http.StatusNoContent)
+		}, []interface{}{"a"}, ""},
+		{"error status", func(w http.ResponseWriter) {
+			w.WriteHeader(http.StatusInternalServerError)
+		}, nil, "500"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			var serverURL string
+			client, server := setupMockServer(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Query().Get("page") == "2" {
+					tt.secondPage(w)
+					return
+				}
+				first := paginatedResponse([]interface{}{"a"})
+				first["next"] = serverURL + "/2.0/items?page=2"
+				respondJSON(w, http.StatusOK, first)
+			})
+			defer server.Close()
+			serverURL = server.URL
+			transport := &trackingTransport{}
+			client.HttpClient = &http.Client{Transport: transport}
+
+			result, err := client.executePaginated("GET", client.requestUrl("/items"), "", nil)
+
+			if tt.wantErr != "" {
+				require.ErrorContains(t, err, tt.wantErr)
+				assert.Nil(t, result)
+			} else {
+				require.NoError(t, err)
+				assert.Equal(t, tt.wantValues, result.(map[string]interface{})["values"])
+			}
+			assert.Equal(t, int32(2), transport.opened.Load())
+			assert.Equal(t, transport.opened.Load(), transport.closed.Load(), "every response body must be closed")
+		})
+	}
 }

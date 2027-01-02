@@ -603,13 +603,10 @@ func (c *Client) doPaginatedRequest(req *http.Request, page *int, emptyResponse 
 				return resBody, err
 			}
 			c.authenticateRequest(newReq)
-			resp, err := c.doRawRequest(newReq, false)
+			responsePaginated, err = c.fetchPage(newReq)
 			if err != nil {
-				return resBody, err
+				return nil, err
 			}
-
-			responsePaginated = &Response{}
-			json.NewDecoder(resp).Decode(responsePaginated)
 			values = append(values, responsePaginated.Values...)
 		}
 		responsePaginated.Values = values
@@ -624,6 +621,29 @@ func (c *Client) doPaginatedRequest(req *http.Request, page *int, emptyResponse 
 		return resBody, err
 	}
 	return result, nil
+}
+
+// fetchPage requests one page that follows the first one. A page without
+// content ends the pagination, because it has no next link.
+func (c *Client) fetchPage(req *http.Request) (*Response, error) {
+	page := &Response{}
+	resBody, err := c.doRawRequest(req, false)
+	if err != nil {
+		return nil, err
+	}
+	if resBody == nil {
+		return page, nil
+	}
+	defer resBody.Close()
+
+	responseBytes, err := io.ReadAll(resBody)
+	if err != nil {
+		return nil, err
+	}
+	if err := json.Unmarshal(responseBytes, page); err != nil {
+		return nil, fmt.Errorf("failed to decode %s: %w", req.URL, err)
+	}
+	return page, nil
 }
 
 func (c *Client) doRawRequest(req *http.Request, emptyResponse bool) (io.ReadCloser, error) {
