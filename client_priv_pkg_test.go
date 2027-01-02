@@ -1,11 +1,13 @@
 package bitbucket
 
 import (
+	"context"
 	"crypto/tls"
 	"encoding/pem"
 	"fmt"
 	"net"
 	"net/http"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -69,4 +71,55 @@ func TestAppendCaCerts_InvalidCert(t *testing.T) {
 	assert.Error(t, err)
 	assert.Nil(t, httpClient)
 	assert.Contains(t, err.Error(), "unable to append CA Certs")
+}
+
+// A context passed through WithContext must reach the HTTP request, so an
+// already canceled context has to abort the call before the server sees it.
+func TestWithContext_CanceledContextAbortsRequest(t *testing.T) {
+	t.Parallel()
+	canceled, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	tests := []struct {
+		name string
+		call func(c *Client) error
+	}{
+		{"json body", func(c *Client) error {
+			opt := (&PullRequestsOptions{Owner: "owner", RepoSlug: "repo", ID: "1"}).WithContext(canceled)
+			_, err := c.Repositories.PullRequests.Approve(opt)
+			return err
+		}},
+		{"url-encoded form", func(c *Client) error {
+			opt := (&RepositoryContentWriteOptions{
+				Owner:    "owner",
+				RepoSlug: "repo",
+				Files:    map[string]string{"a.txt": "a"},
+			}).WithContext(canceled)
+			return c.Repositories.Repository.WriteFileContent(opt)
+		}},
+		{"multipart upload", func(c *Client) error {
+			opt := (&RepositoryBlobWriteOptions{
+				Owner:         "owner",
+				RepoSlug:      "repo",
+				FilesToDelete: []string{"a.txt"},
+			}).WithContext(canceled)
+			return c.Repositories.Repository.WriteFileBlob(opt)
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			var hits atomic.Int32
+			client, server := setupMockServer(func(w http.ResponseWriter, r *http.Request) {
+				hits.Add(1)
+				respondJSON(w, http.StatusOK, map[string]interface{}{})
+			})
+			defer server.Close()
+
+			err := tt.call(client)
+
+			require.ErrorIs(t, err, context.Canceled)
+			assert.Zero(t, hits.Load())
+		})
+	}
 }

@@ -412,7 +412,7 @@ func (c *Client) executeWithContext(method string, urlStr string, text string, c
 		req.Header.Set("Content-Type", "application/json")
 	}
 	if ctx != nil {
-		req.WithContext(ctx)
+		req = req.WithContext(ctx)
 	}
 	c.authenticateRequest(req)
 	result, err := c.doRequest(req, false)
@@ -463,7 +463,7 @@ func (c *Client) executeFormURLEncoded(method, urlStr string, form url.Values, c
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	if ctx != nil {
-		req.WithContext(ctx)
+		req = req.WithContext(ctx)
 	}
 	c.authenticateRequest(req)
 	_, err = c.doRequest(req, true)
@@ -518,7 +518,7 @@ func (c *Client) executeFileUpload(method string, urlStr string, files []File, f
 	// Don't forget to set the content type, this will contain the boundary.
 	req.Header.Set("Content-Type", w.FormDataContentType())
 	if ctx != nil {
-		req.WithContext(ctx)
+		req = req.WithContext(ctx)
 	}
 	c.authenticateRequest(req)
 	return c.doRequest(req, true)
