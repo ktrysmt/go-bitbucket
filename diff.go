@@ -82,10 +82,6 @@ func (d *Diff) GetDiffStat(dso *DiffStatOptions) (*DiffStatRes, error) {
 		params.Add("ignore_whitespace", strconv.FormatBool(dso.Whitespace))
 	}
 
-	if !dso.Merge {
-		params.Add("merge", strconv.FormatBool(dso.Merge))
-	}
-
 	if dso.Path != "" {
 		params.Add("path", dso.Path)
 	}
@@ -94,7 +90,9 @@ func (d *Diff) GetDiffStat(dso *DiffStatOptions) (*DiffStatRes, error) {
 		params.Add("renames", strconv.FormatBool(dso.Renames))
 	}
 
-	if dso.Topic {
+	// Bitbucket removed merge (CHANGE-3407). Keep the two-dot default
+	// with topic=false, unless legacy Merge callers relied on the server default.
+	if dso.Topic || !dso.Merge {
 		params.Add("topic", strconv.FormatBool(dso.Topic))
 	}
 
