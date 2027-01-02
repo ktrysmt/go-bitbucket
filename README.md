@@ -29,7 +29,7 @@ Pass your Atlassian account email as the username and the API token as the
 password.
 
 ```go
-c := bitbucket.NewAPITokenAuth("you@example.com", "your-api-token")
+c, err := bitbucket.NewAPITokenAuth("you@example.com", "your-api-token")
 ```
 
 `NewAPITokenAuth` is a thin alias over `NewBasicAuth` that documents the
@@ -39,7 +39,7 @@ intended usage. See the
 ### App password (legacy)
 
 ```go
-c := bitbucket.NewBasicAuth("username", "app-password")
+c, err := bitbucket.NewBasicAuth("username", "app-password")
 ```
 
 ### OAuth bearer token
@@ -127,7 +127,10 @@ import (
 )
 
 func main() {
-        c := bitbucket.NewAPITokenAuth("you@example.com", "your-api-token")
+        c, err := bitbucket.NewAPITokenAuth("you@example.com", "your-api-token")
+        if err != nil {
+                panic(err)
+        }
 
         opt := &bitbucket.PullRequestsOptions{
                 Owner:             "your-team",
@@ -159,7 +162,10 @@ import (
 )
 
 func main() {
-        c := bitbucket.NewAPITokenAuth("you@example.com", "your-api-token")
+        c, err := bitbucket.NewAPITokenAuth("you@example.com", "your-api-token")
+        if err != nil {
+                panic(err)
+        }
 
         opt := &bitbucket.RepositoryOptions{
                 Owner:    "project_name",
