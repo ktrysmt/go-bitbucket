@@ -63,12 +63,12 @@ func (d *Diff) GetDiff(do *DiffOptions) (interface{}, error) {
 	}
 
 	urlStr := d.c.requestUrl("/repositories/%s/%s/diff/%s?%s", do.Owner, do.RepoSlug, do.Spec, params.Encode())
-	return d.c.executeRaw("GET", urlStr, "")
+	return d.c.executeRawWithContext("GET", urlStr, "", do.ctx)
 }
 
 func (d *Diff) GetPatch(do *DiffOptions) (interface{}, error) {
 	urlStr := d.c.requestUrl("/repositories/%s/%s/patch/%s", do.Owner, do.RepoSlug, do.Spec)
-	return d.c.executeRaw("GET", urlStr, "")
+	return d.c.executeRawWithContext("GET", urlStr, "", do.ctx)
 }
 
 func (d *Diff) GetDiffStat(dso *DiffStatOptions) (*DiffStatRes, error) {
@@ -115,7 +115,7 @@ func (d *Diff) GetDiffStat(dso *DiffStatOptions) (*DiffStatRes, error) {
 	urlStr := d.c.requestUrl("/repositories/%s/%s/diffstat/%s?%s", dso.Owner, dso.RepoSlug,
 		dso.Spec,
 		params.Encode())
-	response, err := d.c.executeRaw("GET", urlStr, "")
+	response, err := d.c.executeRawWithContext("GET", urlStr, "", dso.ctx)
 	if err != nil {
 		return nil, err
 	}

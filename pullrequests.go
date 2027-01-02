@@ -24,17 +24,17 @@ func (p *PullRequests) Update(po *PullRequestsOptions) (interface{}, error) {
 		return nil, err
 	}
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + po.Owner + "/" + po.RepoSlug + "/pullrequests/" + po.ID
-	return p.c.execute("PUT", urlStr, data)
+	return p.c.executeWithContext("PUT", urlStr, data, po.ctx)
 }
 
 func (p *PullRequests) GetByCommit(po *PullRequestsOptions) (interface{}, error) {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + po.Owner + "/" + po.RepoSlug + "/commit/" + po.Commit + "/pullrequests/"
-	return p.c.executePaginated("GET", urlStr, "", nil)
+	return p.c.executePaginatedWithContext("GET", urlStr, "", nil, po.ctx)
 }
 
 func (p *PullRequests) GetCommits(po *PullRequestsOptions) (interface{}, error) {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + po.Owner + "/" + po.RepoSlug + "/pullrequests/" + po.ID + "/commits/"
-	return p.c.executePaginated("GET", urlStr, "", nil)
+	return p.c.executePaginatedWithContext("GET", urlStr, "", nil, po.ctx)
 }
 
 func (p *PullRequests) List(po *PullRequestsOptions) (interface{}, error) {
@@ -75,7 +75,7 @@ func (p *PullRequests) List(po *PullRequestsOptions) (interface{}, error) {
 		urlStr = parsed.String()
 	}
 
-	return p.c.executePaginated("GET", urlStr, "", nil)
+	return p.c.executePaginatedWithContext("GET", urlStr, "", nil, po.ctx)
 }
 
 /*
@@ -89,32 +89,32 @@ func (p *PullRequests) Gets(po *PullRequestsOptions) (interface{}, error) {
 
 func (p *PullRequests) Get(po *PullRequestsOptions) (interface{}, error) {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + po.Owner + "/" + po.RepoSlug + "/pullrequests/" + po.ID
-	return p.c.execute("GET", urlStr, "")
+	return p.c.executeWithContext("GET", urlStr, "", po.ctx)
 }
 
 func (p *PullRequests) Activities(po *PullRequestsOptions) (interface{}, error) {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + po.Owner + "/" + po.RepoSlug + "/pullrequests/activity"
-	return p.c.executePaginated("GET", urlStr, "", nil)
+	return p.c.executePaginatedWithContext("GET", urlStr, "", nil, po.ctx)
 }
 
 func (p *PullRequests) Activity(po *PullRequestsOptions) (interface{}, error) {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + po.Owner + "/" + po.RepoSlug + "/pullrequests/" + po.ID + "/activity"
-	return p.c.execute("GET", urlStr, "")
+	return p.c.executeWithContext("GET", urlStr, "", po.ctx)
 }
 
 func (p *PullRequests) Commits(po *PullRequestsOptions) (interface{}, error) {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + po.Owner + "/" + po.RepoSlug + "/pullrequests/" + po.ID + "/commits"
-	return p.c.executePaginated("GET", urlStr, "", nil)
+	return p.c.executePaginatedWithContext("GET", urlStr, "", nil, po.ctx)
 }
 
 func (p *PullRequests) Patch(po *PullRequestsOptions) (interface{}, error) {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + po.Owner + "/" + po.RepoSlug + "/pullrequests/" + po.ID + "/patch"
-	return p.c.executeRaw("GET", urlStr, "")
+	return p.c.executeRawWithContext("GET", urlStr, "", po.ctx)
 }
 
 func (p *PullRequests) Diff(po *PullRequestsOptions) (interface{}, error) {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + po.Owner + "/" + po.RepoSlug + "/pullrequests/" + po.ID + "/diff"
-	return p.c.executeRaw("GET", urlStr, "")
+	return p.c.executeRawWithContext("GET", urlStr, "", po.ctx)
 }
 
 func (p *PullRequests) Merge(po *PullRequestsOptions) (interface{}, error) {
@@ -142,7 +142,7 @@ func (p *PullRequests) Approve(po *PullRequestsOptions) (interface{}, error) {
 
 func (p *PullRequests) UnApprove(po *PullRequestsOptions) (interface{}, error) {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + po.Owner + "/" + po.RepoSlug + "/pullrequests/" + po.ID + "/approve"
-	return p.c.execute("DELETE", urlStr, "")
+	return p.c.executeWithContext("DELETE", urlStr, "", po.ctx)
 }
 
 func (p *PullRequests) RequestChanges(po *PullRequestsOptions) (interface{}, error) {
@@ -152,7 +152,7 @@ func (p *PullRequests) RequestChanges(po *PullRequestsOptions) (interface{}, err
 
 func (p *PullRequests) UnRequestChanges(po *PullRequestsOptions) (interface{}, error) {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + po.Owner + "/" + po.RepoSlug + "/pullrequests/" + po.ID + "/request-changes"
-	return p.c.execute("DELETE", urlStr, "")
+	return p.c.executeWithContext("DELETE", urlStr, "", po.ctx)
 }
 
 func (p *PullRequests) AddComment(co *PullRequestCommentOptions) (interface{}, error) {
@@ -172,22 +172,22 @@ func (p *PullRequests) UpdateComment(co *PullRequestCommentOptions) (interface{}
 	}
 
 	urlStr := p.c.requestUrl("/repositories/%s/%s/pullrequests/%s/comments/%s", co.Owner, co.RepoSlug, co.PullRequestID, co.CommentId)
-	return p.c.execute("PUT", urlStr, data)
+	return p.c.executeWithContext("PUT", urlStr, data, co.ctx)
 }
 
 func (p *PullRequests) DeleteComment(co *PullRequestCommentOptions) (interface{}, error) {
 	urlStr := p.c.requestUrl("/repositories/%s/%s/pullrequests/%s/comments/%s", co.Owner, co.RepoSlug, co.PullRequestID, co.CommentId)
-	return p.c.execute("DELETE", urlStr, "")
+	return p.c.executeWithContext("DELETE", urlStr, "", co.ctx)
 }
 
 func (p *PullRequests) GetComments(po *PullRequestsOptions) (interface{}, error) {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + po.Owner + "/" + po.RepoSlug + "/pullrequests/" + po.ID + "/comments/"
-	return p.c.executePaginated("GET", urlStr, "", nil)
+	return p.c.executePaginatedWithContext("GET", urlStr, "", nil, po.ctx)
 }
 
 func (p *PullRequests) GetComment(po *PullRequestsOptions) (interface{}, error) {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + po.Owner + "/" + po.RepoSlug + "/pullrequests/" + po.ID + "/comments/" + po.CommentID
-	return p.c.execute("GET", urlStr, "")
+	return p.c.executeWithContext("GET", urlStr, "", po.ctx)
 }
 
 func (p *PullRequests) Statuses(po *PullRequestsOptions) (interface{}, error) {
@@ -213,7 +213,7 @@ func (p *PullRequests) Statuses(po *PullRequestsOptions) (interface{}, error) {
 		parsed.RawQuery = query.Encode()
 		urlStr = parsed.String()
 	}
-	return p.c.executePaginated("GET", urlStr, "", nil)
+	return p.c.executePaginatedWithContext("GET", urlStr, "", nil, po.ctx)
 }
 
 func (p *PullRequests) buildPullRequestBody(po *PullRequestsOptions) (string, error) {

@@ -17,7 +17,7 @@ type BranchRestrictions struct {
 
 func (b *BranchRestrictions) Gets(bo *BranchRestrictionsOptions) (interface{}, error) {
 	urlStr := b.c.requestUrl("/repositories/%s/%s/branch-restrictions", bo.Owner, bo.RepoSlug)
-	return b.c.executePaginated("GET", urlStr, "", nil)
+	return b.c.executePaginatedWithContext("GET", urlStr, "", nil, bo.ctx)
 }
 
 func (b *BranchRestrictions) Create(bo *BranchRestrictionsOptions) (*BranchRestrictions, error) {
@@ -36,7 +36,7 @@ func (b *BranchRestrictions) Create(bo *BranchRestrictionsOptions) (*BranchRestr
 
 func (b *BranchRestrictions) Get(bo *BranchRestrictionsOptions) (*BranchRestrictions, error) {
 	urlStr := b.c.requestUrl("/repositories/%s/%s/branch-restrictions/%s", bo.Owner, bo.RepoSlug, bo.ID)
-	response, err := b.c.execute("GET", urlStr, "")
+	response, err := b.c.executeWithContext("GET", urlStr, "", bo.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -50,7 +50,7 @@ func (b *BranchRestrictions) Update(bo *BranchRestrictionsOptions) (interface{},
 		return nil, err
 	}
 	urlStr := b.c.requestUrl("/repositories/%s/%s/branch-restrictions/%s", bo.Owner, bo.RepoSlug, bo.ID)
-	response, err := b.c.execute("PUT", urlStr, data)
+	response, err := b.c.executeWithContext("PUT", urlStr, data, bo.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -60,7 +60,7 @@ func (b *BranchRestrictions) Update(bo *BranchRestrictionsOptions) (interface{},
 
 func (b *BranchRestrictions) Delete(bo *BranchRestrictionsOptions) (interface{}, error) {
 	urlStr := b.c.requestUrl("/repositories/%s/%s/branch-restrictions/%s", bo.Owner, bo.RepoSlug, bo.ID)
-	return b.c.execute("DELETE", urlStr, "")
+	return b.c.executeWithContext("DELETE", urlStr, "", bo.ctx)
 }
 
 type branchRestrictionsBody struct {

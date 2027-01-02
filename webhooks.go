@@ -78,7 +78,7 @@ func (r *Webhooks) buildWebhooksBody(ro *WebhooksOptions) (string, error) {
 
 func (r *Webhooks) List(ro *WebhooksOptions) ([]Webhook, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/hooks", ro.Owner, ro.RepoSlug)
-	res, err := r.c.executePaginated("GET", urlStr, "", nil)
+	res, err := r.c.executePaginatedWithContext("GET", urlStr, "", nil, ro.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -88,7 +88,7 @@ func (r *Webhooks) List(ro *WebhooksOptions) ([]Webhook, error) {
 // Deprecate Gets for List call
 func (r *Webhooks) Gets(ro *WebhooksOptions) (interface{}, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/hooks", ro.Owner, ro.RepoSlug)
-	return r.c.executePaginated("GET", urlStr, "", nil)
+	return r.c.executePaginatedWithContext("GET", urlStr, "", nil, ro.ctx)
 }
 
 func (r *Webhooks) Create(ro *WebhooksOptions) (*Webhook, error) {
@@ -107,7 +107,7 @@ func (r *Webhooks) Create(ro *WebhooksOptions) (*Webhook, error) {
 
 func (r *Webhooks) Get(ro *WebhooksOptions) (*Webhook, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/hooks/%s", ro.Owner, ro.RepoSlug, ro.Uuid)
-	response, err := r.c.execute("GET", urlStr, "")
+	response, err := r.c.executeWithContext("GET", urlStr, "", ro.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -121,7 +121,7 @@ func (r *Webhooks) Update(ro *WebhooksOptions) (*Webhook, error) {
 		return nil, err
 	}
 	urlStr := r.c.requestUrl("/repositories/%s/%s/hooks/%s", ro.Owner, ro.RepoSlug, ro.Uuid)
-	response, err := r.c.execute("PUT", urlStr, data)
+	response, err := r.c.executeWithContext("PUT", urlStr, data, ro.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -131,5 +131,5 @@ func (r *Webhooks) Update(ro *WebhooksOptions) (*Webhook, error) {
 
 func (r *Webhooks) Delete(ro *WebhooksOptions) (interface{}, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/hooks/%s", ro.Owner, ro.RepoSlug, ro.Uuid)
-	return r.c.execute("DELETE", urlStr, "")
+	return r.c.executeWithContext("DELETE", urlStr, "", ro.ctx)
 }

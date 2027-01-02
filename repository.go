@@ -348,7 +348,7 @@ func (r *Repository) Fork(fo *RepositoryForkOptions) (*Repository, error) {
 
 func (r *Repository) Get(ro *RepositoryOptions) (*Repository, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s", ro.Owner, ro.RepoSlug)
-	response, err := r.c.execute("GET", urlStr, "")
+	response, err := r.c.executeWithContext("GET", urlStr, "", ro.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -381,7 +381,7 @@ func (r *Repository) GetFileContent(ro *RepositoryFilesOptions) ([]byte, error) 
 		return nil, err
 	}
 
-	resBody, err := r.c.executeRaw("GET", urlStr, "")
+	resBody, err := r.c.executeRawWithContext("GET", urlStr, "", ro.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -396,7 +396,7 @@ func (r *Repository) ListFiles(ro *RepositoryFilesOptions) ([]RepositoryFile, er
 		return nil, err
 	}
 
-	response, err := r.c.executePaginated("GET", urlStr, "", nil)
+	response, err := r.c.executePaginatedWithContext("GET", urlStr, "", nil, ro.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -406,7 +406,7 @@ func (r *Repository) ListFiles(ro *RepositoryFilesOptions) ([]RepositoryFile, er
 
 func (r *Repository) GetFileBlob(ro *RepositoryBlobOptions) (*RepositoryBlob, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/src/%s/%s", ro.Owner, ro.RepoSlug, ro.Ref, ro.Path)
-	response, err := r.c.executeRaw("GET", urlStr, "")
+	response, err := r.c.executeRawWithContext("GET", urlStr, "", ro.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -519,7 +519,7 @@ func (r *Repository) ListRefs(rbo *RepositoryRefOptions) (*RepositoryRefs, error
 	}
 
 	urlStr := r.c.requestUrl("/repositories/%s/%s/refs?%s", rbo.Owner, rbo.RepoSlug, params.Encode())
-	response, err := r.c.executeRaw("GET", urlStr, "")
+	response, err := r.c.executeRawWithContext("GET", urlStr, "", rbo.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -561,7 +561,7 @@ func (r *Repository) ListBranches(rbo *RepositoryBranchOptions) (*RepositoryBran
 	}
 
 	urlStr := r.c.requestUrl("/repositories/%s/%s/refs/branches?%s", rbo.Owner, rbo.RepoSlug, params.Encode())
-	response, err := r.c.executeRaw("GET", urlStr, "")
+	response, err := r.c.executeRawWithContext("GET", urlStr, "", rbo.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -578,7 +578,7 @@ func (r *Repository) GetBranch(rbo *RepositoryBranchOptions) (*RepositoryBranch,
 		return nil, errors.New("Error: Branch Name is empty")
 	}
 	urlStr := r.c.requestUrl("/repositories/%s/%s/refs/branches/%s", rbo.Owner, rbo.RepoSlug, rbo.BranchName)
-	response, err := r.c.executeRaw("GET", urlStr, "")
+	response, err := r.c.executeRawWithContext("GET", urlStr, "", rbo.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -601,7 +601,7 @@ func (r *Repository) DeleteBranch(rbo *RepositoryBranchDeleteOptions) error {
 		ref = rbo.RefUUID
 	}
 	urlStr := r.c.requestUrl("/repositories/%s/%s/refs/branches/%s", rbo.Owner, repo, ref)
-	_, err := r.c.execute("DELETE", urlStr, "")
+	_, err := r.c.executeWithContext("DELETE", urlStr, "", rbo.ctx)
 	return err
 }
 
@@ -612,7 +612,7 @@ func (r *Repository) CreateBranch(rbo *RepositoryBranchCreationOptions) (*Reposi
 		return nil, err
 	}
 
-	response, err := r.c.executeRaw("POST", urlStr, data)
+	response, err := r.c.executeRawWithContext("POST", urlStr, data, rbo.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -650,7 +650,7 @@ func (r *Repository) ListTags(rbo *RepositoryTagOptions) (*RepositoryTags, error
 	}
 
 	urlStr := r.c.requestUrl("/repositories/%s/%s/refs/tags?%s", rbo.Owner, rbo.RepoSlug, params.Encode())
-	response, err := r.c.executePaginated("GET", urlStr, "", nil)
+	response, err := r.c.executePaginatedWithContext("GET", urlStr, "", nil, rbo.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -668,7 +668,7 @@ func (r *Repository) DeleteTag(rbo *RepositoryTagDeleteOptions) error {
 		tag = rbo.TagUUID
 	}
 	urlStr := r.c.requestUrl("/repositories/%s/%s/refs/tags/%s", rbo.Owner, repo, tag)
-	_, err := r.c.execute("DELETE", urlStr, "")
+	_, err := r.c.executeWithContext("DELETE", urlStr, "", rbo.ctx)
 	return err
 }
 
@@ -679,7 +679,7 @@ func (r *Repository) CreateTag(rbo *RepositoryTagCreationOptions) (*RepositoryTa
 		return nil, err
 	}
 
-	response, err := r.c.executeRaw("POST", urlStr, data)
+	response, err := r.c.executeRawWithContext("POST", urlStr, data, rbo.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -703,7 +703,7 @@ func (r *Repository) Update(ro *RepositoryOptions) (*Repository, error) {
 		key = ro.Uuid
 	}
 	urlStr := r.c.requestUrl("/repositories/%s/%s", ro.Owner, key)
-	response, err := r.c.execute("PUT", urlStr, data)
+	response, err := r.c.executeWithContext("PUT", urlStr, data, ro.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -721,23 +721,23 @@ func (r *Repository) Delete(ro *RepositoryOptions) (interface{}, error) {
 		key = ro.Uuid
 	}
 	urlStr := r.c.requestUrl("/repositories/%s/%s", ro.Owner, key)
-	return r.c.execute("DELETE", urlStr, "")
+	return r.c.executeWithContext("DELETE", urlStr, "", ro.ctx)
 }
 
 func (r *Repository) ListWatchers(ro *RepositoryOptions) (interface{}, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/watchers", ro.Owner, ro.RepoSlug)
-	return r.c.executePaginated("GET", urlStr, "", nil)
+	return r.c.executePaginatedWithContext("GET", urlStr, "", nil, ro.ctx)
 }
 
 func (r *Repository) ListForks(ro *RepositoryOptions) (interface{}, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/forks", ro.Owner, ro.RepoSlug)
-	return r.c.executePaginated("GET", urlStr, "", nil)
+	return r.c.executePaginatedWithContext("GET", urlStr, "", nil, ro.ctx)
 }
 
 func (r *Repository) ListDefaultReviewers(ro *RepositoryOptions) (*DefaultReviewers, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/default-reviewers?pagelen=1", ro.Owner, ro.RepoSlug)
 
-	res, err := r.c.executePaginated("GET", urlStr, "", nil)
+	res, err := r.c.executePaginatedWithContext("GET", urlStr, "", nil, ro.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -746,7 +746,7 @@ func (r *Repository) ListDefaultReviewers(ro *RepositoryOptions) (*DefaultReview
 
 func (r *Repository) GetDefaultReviewer(rdro *RepositoryDefaultReviewerOptions) (*DefaultReviewer, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/default-reviewers/%s", rdro.Owner, rdro.RepoSlug, rdro.Username)
-	res, err := r.c.execute("GET", urlStr, "")
+	res, err := r.c.executeWithContext("GET", urlStr, "", rdro.ctx)
 	if err != nil {
 		return nil, fmt.Errorf("unable to get default reviewer: %w", err)
 	}
@@ -755,7 +755,7 @@ func (r *Repository) GetDefaultReviewer(rdro *RepositoryDefaultReviewerOptions) 
 
 func (r *Repository) AddDefaultReviewer(rdro *RepositoryDefaultReviewerOptions) (*DefaultReviewer, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/default-reviewers/%s", rdro.Owner, rdro.RepoSlug, rdro.Username)
-	res, err := r.c.execute("PUT", urlStr, "")
+	res, err := r.c.executeWithContext("PUT", urlStr, "", rdro.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -764,13 +764,13 @@ func (r *Repository) AddDefaultReviewer(rdro *RepositoryDefaultReviewerOptions) 
 
 func (r *Repository) DeleteDefaultReviewer(rdro *RepositoryDefaultReviewerOptions) (interface{}, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/default-reviewers/%s", rdro.Owner, rdro.RepoSlug, rdro.Username)
-	return r.c.execute("DELETE", urlStr, "")
+	return r.c.executeWithContext("DELETE", urlStr, "", rdro.ctx)
 }
 
 func (r *Repository) ListEffectiveDefaultReviewers(ro *RepositoryOptions) (*EffectiveDefaultReviewers, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/effective-default-reviewers", ro.Owner, ro.RepoSlug)
 
-	res, err := r.c.executePaginated("GET", urlStr, "", nil)
+	res, err := r.c.executePaginatedWithContext("GET", urlStr, "", nil, ro.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -779,7 +779,7 @@ func (r *Repository) ListEffectiveDefaultReviewers(ro *RepositoryOptions) (*Effe
 
 func (r *Repository) GetPipelineConfig(rpo *RepositoryPipelineOptions) (*Pipeline, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/pipelines_config", rpo.Owner, rpo.RepoSlug)
-	response, err := r.c.execute("GET", urlStr, "")
+	response, err := r.c.executeWithContext("GET", urlStr, "", rpo.ctx)
 	if err != nil {
 		return nil, fmt.Errorf("unable to get pipeline config: %w", err)
 	}
@@ -792,7 +792,7 @@ func (r *Repository) UpdatePipelineConfig(rpo *RepositoryPipelineOptions) (*Pipe
 		return nil, err
 	}
 	urlStr := r.c.requestUrl("/repositories/%s/%s/pipelines_config", rpo.Owner, rpo.RepoSlug)
-	response, err := r.c.execute("PUT", urlStr, data)
+	response, err := r.c.executeWithContext("PUT", urlStr, data, rpo.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -824,7 +824,7 @@ func (r *Repository) ListPipelineVariables(opt *RepositoryPipelineVariablesOptio
 	}
 
 	urlStr := r.c.requestUrl("/repositories/%s/%s/pipelines_config/variables?%s", opt.Owner, opt.RepoSlug, params.Encode())
-	response, err := r.c.executeRaw("GET", urlStr, "")
+	response, err := r.c.executeRawWithContext("GET", urlStr, "", opt.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -853,12 +853,12 @@ func (r *Repository) AddPipelineVariable(rpvo *RepositoryPipelineVariableOptions
 
 func (r *Repository) DeletePipelineVariable(opt *RepositoryPipelineVariableDeleteOptions) (interface{}, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/pipelines_config/variables/%s", opt.Owner, opt.RepoSlug, opt.Uuid)
-	return r.c.execute("DELETE", urlStr, "")
+	return r.c.executeWithContext("DELETE", urlStr, "", opt.ctx)
 }
 
 func (r *Repository) GetPipelineVariable(opt *RepositoryPipelineVariableOptions) (*PipelineVariable, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/pipelines_config/variables/%s", opt.Owner, opt.RepoSlug, opt.Uuid)
-	response, err := r.c.execute("GET", urlStr, "")
+	response, err := r.c.executeWithContext("GET", urlStr, "", opt.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -871,7 +871,7 @@ func (r *Repository) UpdatePipelineVariable(opt *RepositoryPipelineVariableOptio
 		return nil, err
 	}
 	urlStr := r.c.requestUrl("/repositories/%s/%s/pipelines_config/variables/%s", opt.Owner, opt.RepoSlug, opt.Uuid)
-	response, err := r.c.execute("PUT", urlStr, data)
+	response, err := r.c.executeWithContext("PUT", urlStr, data, opt.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -881,7 +881,7 @@ func (r *Repository) UpdatePipelineVariable(opt *RepositoryPipelineVariableOptio
 func (r *Repository) GetPipelineKeyPair(rpkpo *RepositoryPipelineKeyPairOptions) (*PipelineKeyPair, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/pipelines_config/ssh/key_pair", rpkpo.Owner, rpkpo.RepoSlug)
 
-	response, err := r.c.execute("GET", urlStr, "")
+	response, err := r.c.executeWithContext("GET", urlStr, "", rpkpo.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -896,7 +896,7 @@ func (r *Repository) AddPipelineKeyPair(rpkpo *RepositoryPipelineKeyPairOptions)
 	}
 	urlStr := r.c.requestUrl("/repositories/%s/%s/pipelines_config/ssh/key_pair", rpkpo.Owner, rpkpo.RepoSlug)
 
-	response, err := r.c.execute("PUT", urlStr, data)
+	response, err := r.c.executeWithContext("PUT", urlStr, data, rpkpo.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -906,7 +906,7 @@ func (r *Repository) AddPipelineKeyPair(rpkpo *RepositoryPipelineKeyPairOptions)
 
 func (r *Repository) DeletePipelineKeyPair(rpkpo *RepositoryPipelineKeyPairOptions) (interface{}, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/pipelines_config/ssh/key_pair", rpkpo.Owner, rpkpo.RepoSlug)
-	return r.c.execute("DELETE", urlStr, "")
+	return r.c.executeWithContext("DELETE", urlStr, "", rpkpo.ctx)
 }
 
 func (r *Repository) UpdatePipelineBuildNumber(rpbno *RepositoryPipelineBuildNumberOptions) (*PipelineBuildNumber, error) {
@@ -916,7 +916,7 @@ func (r *Repository) UpdatePipelineBuildNumber(rpbno *RepositoryPipelineBuildNum
 	}
 	urlStr := r.c.requestUrl("/repositories/%s/%s/pipelines_config/build_number", rpbno.Owner, rpbno.RepoSlug)
 
-	response, err := r.c.execute("PUT", urlStr, data)
+	response, err := r.c.executeWithContext("PUT", urlStr, data, rpbno.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -926,7 +926,7 @@ func (r *Repository) UpdatePipelineBuildNumber(rpbno *RepositoryPipelineBuildNum
 
 func (r *Repository) BranchingModel(rbmo *RepositoryBranchingModelOptions) (*BranchingModel, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/branching-model", rbmo.Owner, rbmo.RepoSlug)
-	response, err := r.c.execute("GET", urlStr, "")
+	response, err := r.c.executeWithContext("GET", urlStr, "", rbmo.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -935,7 +935,7 @@ func (r *Repository) BranchingModel(rbmo *RepositoryBranchingModelOptions) (*Bra
 
 func (r *Repository) ListEnvironments(opt *RepositoryEnvironmentsOptions) (*Environments, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/environments", opt.Owner, opt.RepoSlug)
-	res, err := r.c.executeRaw("GET", urlStr, "")
+	res, err := r.c.executeRawWithContext("GET", urlStr, "", opt.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -965,12 +965,12 @@ func (r *Repository) AddEnvironment(opt *RepositoryEnvironmentOptions) (*Environ
 
 func (r *Repository) DeleteEnvironment(opt *RepositoryEnvironmentDeleteOptions) (interface{}, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/environments/%s", opt.Owner, opt.RepoSlug, opt.Uuid)
-	return r.c.execute("DELETE", urlStr, "")
+	return r.c.executeWithContext("DELETE", urlStr, "", opt.ctx)
 }
 
 func (r *Repository) GetEnvironment(opt *RepositoryEnvironmentOptions) (*Environment, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/environments/%s", opt.Owner, opt.RepoSlug, opt.Uuid)
-	res, err := r.c.execute("GET", urlStr, "")
+	res, err := r.c.executeWithContext("GET", urlStr, "", opt.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -1001,7 +1001,7 @@ func (r *Repository) ListDeploymentVariables(opt *RepositoryDeploymentVariablesO
 	}
 
 	urlStr := r.c.requestUrl("/repositories/%s/%s/deployments_config/environments/%s/variables?%s", opt.Owner, opt.RepoSlug, opt.Environment.Uuid, params.Encode())
-	response, err := r.c.executeRaw("GET", urlStr, "")
+	response, err := r.c.executeRawWithContext("GET", urlStr, "", opt.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -1030,7 +1030,7 @@ func (r *Repository) AddDeploymentVariable(opt *RepositoryDeploymentVariableOpti
 
 func (r *Repository) DeleteDeploymentVariable(opt *RepositoryDeploymentVariableDeleteOptions) (interface{}, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/deployments_config/environments/%s/variables/%s", opt.Owner, opt.RepoSlug, opt.Environment.Uuid, opt.Uuid)
-	return r.c.execute("DELETE", urlStr, "")
+	return r.c.executeWithContext("DELETE", urlStr, "", opt.ctx)
 }
 
 func (r *Repository) UpdateDeploymentVariable(opt *RepositoryDeploymentVariableOptions) (*DeploymentVariable, error) {
@@ -1040,7 +1040,7 @@ func (r *Repository) UpdateDeploymentVariable(opt *RepositoryDeploymentVariableO
 	}
 	urlStr := r.c.requestUrl("/repositories/%s/%s/deployments_config/environments/%s/variables/%s", opt.Owner, opt.RepoSlug, opt.Environment.Uuid, opt.Uuid)
 
-	response, err := r.c.execute("PUT", urlStr, body)
+	response, err := r.c.executeWithContext("PUT", urlStr, body, opt.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -1051,7 +1051,7 @@ func (r *Repository) UpdateDeploymentVariable(opt *RepositoryDeploymentVariableO
 func (r *Repository) ListGroupPermissions(ro *RepositoryOptions) (*GroupPermissions, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/permissions-config/groups?pagelen=1", ro.Owner, ro.RepoSlug)
 
-	res, err := r.c.executePaginated("GET", urlStr, "", nil)
+	res, err := r.c.executePaginatedWithContext("GET", urlStr, "", nil, ro.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -1066,7 +1066,7 @@ func (r *Repository) SetGroupPermissions(rgo *RepositoryGroupPermissionsOptions)
 
 	urlStr := r.c.requestUrl("/repositories/%s/%s/permissions-config/groups/%s", rgo.Owner, rgo.RepoSlug, rgo.Group)
 
-	res, err := r.c.execute("PUT", urlStr, body)
+	res, err := r.c.executeWithContext("PUT", urlStr, body, rgo.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -1076,13 +1076,13 @@ func (r *Repository) SetGroupPermissions(rgo *RepositoryGroupPermissionsOptions)
 
 func (r *Repository) DeleteGroupPermissions(rgo *RepositoryGroupPermissionsOptions) (interface{}, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/permissions-config/groups/%s", rgo.Owner, rgo.RepoSlug, rgo.Group)
-	return r.c.execute("DELETE", urlStr, "")
+	return r.c.executeWithContext("DELETE", urlStr, "", rgo.ctx)
 }
 
 func (r *Repository) GetGroupPermissions(rgo *RepositoryGroupPermissionsOptions) (*GroupPermission, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/permissions-config/groups/%s", rgo.Owner, rgo.RepoSlug, rgo.Group)
 
-	res, err := r.c.executePaginated("GET", urlStr, "", nil)
+	res, err := r.c.executePaginatedWithContext("GET", urlStr, "", nil, rgo.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -1092,7 +1092,7 @@ func (r *Repository) GetGroupPermissions(rgo *RepositoryGroupPermissionsOptions)
 func (r *Repository) ListUserPermissions(ro *RepositoryOptions) (*UserPermissions, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/permissions-config/users?pagelen=1", ro.Owner, ro.RepoSlug)
 
-	res, err := r.c.executePaginated("GET", urlStr, "", nil)
+	res, err := r.c.executePaginatedWithContext("GET", urlStr, "", nil, ro.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -1107,7 +1107,7 @@ func (r *Repository) SetUserPermissions(rgo *RepositoryUserPermissionsOptions) (
 
 	urlStr := r.c.requestUrl("/repositories/%s/%s/permissions-config/users/%s", rgo.Owner, rgo.RepoSlug, rgo.User)
 
-	res, err := r.c.execute("PUT", urlStr, body)
+	res, err := r.c.executeWithContext("PUT", urlStr, body, rgo.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -1117,13 +1117,13 @@ func (r *Repository) SetUserPermissions(rgo *RepositoryUserPermissionsOptions) (
 
 func (r *Repository) DeleteUserPermissions(rgo *RepositoryUserPermissionsOptions) (interface{}, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/permissions-config/users/%s", rgo.Owner, rgo.RepoSlug, rgo.User)
-	return r.c.execute("DELETE", urlStr, "")
+	return r.c.executeWithContext("DELETE", urlStr, "", rgo.ctx)
 }
 
 func (r *Repository) GetUserPermissions(rgo *RepositoryUserPermissionsOptions) (*UserPermission, error) {
 	urlStr := r.c.requestUrl("/repositories/%s/%s/permissions-config/users/%s", rgo.Owner, rgo.RepoSlug, rgo.User)
 
-	res, err := r.c.executePaginated("GET", urlStr, "", nil)
+	res, err := r.c.executePaginatedWithContext("GET", urlStr, "", nil, rgo.ctx)
 	if err != nil {
 		return nil, err
 	}

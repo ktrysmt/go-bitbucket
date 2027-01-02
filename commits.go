@@ -12,32 +12,32 @@ type Commits struct {
 func (cm *Commits) GetCommits(cmo *CommitsOptions) (interface{}, error) {
 	urlStr := cm.c.requestUrl("/repositories/%s/%s/commits/%s", cmo.Owner, cmo.RepoSlug, cmo.Branchortag)
 	urlStr += cm.buildCommitsQuery(cmo.Include, cmo.Exclude)
-	return cm.c.executePaginated("GET", urlStr, "", cmo.Page)
+	return cm.c.executePaginatedWithContext("GET", urlStr, "", cmo.Page, cmo.ctx)
 }
 
 func (cm *Commits) GetCommit(cmo *CommitsOptions) (interface{}, error) {
 	urlStr := cm.c.requestUrl("/repositories/%s/%s/commit/%s", cmo.Owner, cmo.RepoSlug, cmo.Revision)
-	return cm.c.execute("GET", urlStr, "")
+	return cm.c.executeWithContext("GET", urlStr, "", cmo.ctx)
 }
 
 func (cm *Commits) GetCommitComments(cmo *CommitsOptions) (interface{}, error) {
 	urlStr := cm.c.requestUrl("/repositories/%s/%s/commit/%s/comments", cmo.Owner, cmo.RepoSlug, cmo.Revision)
-	return cm.c.executePaginated("GET", urlStr, "", nil)
+	return cm.c.executePaginatedWithContext("GET", urlStr, "", nil, cmo.ctx)
 }
 
 func (cm *Commits) GetCommitComment(cmo *CommitsOptions) (interface{}, error) {
 	urlStr := cm.c.requestUrl("/repositories/%s/%s/commit/%s/comments/%s", cmo.Owner, cmo.RepoSlug, cmo.Revision, cmo.CommentID)
-	return cm.c.execute("GET", urlStr, "")
+	return cm.c.executeWithContext("GET", urlStr, "", cmo.ctx)
 }
 
 func (cm *Commits) GetCommitStatuses(cmo *CommitsOptions) (interface{}, error) {
 	urlStr := cm.c.requestUrl("/repositories/%s/%s/commit/%s/statuses", cmo.Owner, cmo.RepoSlug, cmo.Revision)
-	return cm.c.executePaginated("GET", urlStr, "", nil)
+	return cm.c.executePaginatedWithContext("GET", urlStr, "", nil, cmo.ctx)
 }
 
 func (cm *Commits) GetCommitStatus(cmo *CommitsOptions, commitStatusKey string) (interface{}, error) {
 	urlStr := cm.c.requestUrl("/repositories/%s/%s/commit/%s/statuses/build/%s", cmo.Owner, cmo.RepoSlug, cmo.Revision, commitStatusKey)
-	return cm.c.execute("GET", urlStr, "")
+	return cm.c.executeWithContext("GET", urlStr, "", cmo.ctx)
 }
 
 func (cm *Commits) GiveApprove(cmo *CommitsOptions) (interface{}, error) {
@@ -47,7 +47,7 @@ func (cm *Commits) GiveApprove(cmo *CommitsOptions) (interface{}, error) {
 
 func (cm *Commits) RemoveApprove(cmo *CommitsOptions) (interface{}, error) {
 	urlStr := cm.c.requestUrl("/repositories/%s/%s/commit/%s/approve", cmo.Owner, cmo.RepoSlug, cmo.Revision)
-	return cm.c.execute("DELETE", urlStr, "")
+	return cm.c.executeWithContext("DELETE", urlStr, "", cmo.ctx)
 }
 
 func (cm *Commits) CreateCommitStatus(cmo *CommitsOptions, cso *CommitStatusOptions) (interface{}, error) {
