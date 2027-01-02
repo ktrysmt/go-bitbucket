@@ -34,7 +34,7 @@ func (po *ProjectOptions) WithContext(ctx context.Context) *ProjectOptions {
 
 func (t *Workspace) GetProject(opt *ProjectOptions) (*Project, error) {
 	urlStr := t.c.requestUrl("/workspaces/%s/projects/%s", opt.Owner, opt.Key)
-	response, err := t.c.execute("GET", urlStr, "")
+	response, err := t.c.executeWithContext("GET", urlStr, "", opt.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -58,7 +58,7 @@ func (t *Workspace) CreateProject(opt *ProjectOptions) (*Project, error) {
 
 func (t *Workspace) DeleteProject(opt *ProjectOptions) (interface{}, error) {
 	urlStr := t.c.requestUrl("/workspaces/%s/projects/%s", opt.Owner, opt.Key)
-	return t.c.execute("DELETE", urlStr, "")
+	return t.c.executeWithContext("DELETE", urlStr, "", opt.ctx)
 }
 
 func (t *Workspace) UpdateProject(opt *ProjectOptions) (*Project, error) {
@@ -67,7 +67,7 @@ func (t *Workspace) UpdateProject(opt *ProjectOptions) (*Project, error) {
 		return nil, err
 	}
 	urlStr := t.c.requestUrl("/workspaces/%s/projects/%s", opt.Owner, opt.Key)
-	response, err := t.c.execute("PUT", urlStr, data)
+	response, err := t.c.executeWithContext("PUT", urlStr, data, opt.ctx)
 	if err != nil {
 		return nil, err
 	}

@@ -46,12 +46,12 @@ func (p *Pipelines) List(po *PipelinesOptions) (interface{}, error) {
 		urlStr = parsed.String()
 	}
 
-	return p.c.executePaginated("GET", urlStr, "", nil)
+	return p.c.executePaginatedWithContext("GET", urlStr, "", nil, po.ctx)
 }
 
 func (p *Pipelines) Get(po *PipelinesOptions) (interface{}, error) {
 	urlStr := p.c.requestUrl("/repositories/%s/%s/pipelines/%s", po.Owner, po.RepoSlug, po.IDOrUuid)
-	return p.c.execute("GET", urlStr, "")
+	return p.c.executeWithContext("GET", urlStr, "", po.ctx)
 }
 
 func (p *Pipelines) ListSteps(po *PipelinesOptions) (interface{}, error) {
@@ -90,17 +90,17 @@ func (p *Pipelines) ListSteps(po *PipelinesOptions) (interface{}, error) {
 		urlStr = parsed.String()
 	}
 
-	return p.c.executePaginated("GET", urlStr, "", nil)
+	return p.c.executePaginatedWithContext("GET", urlStr, "", nil, po.ctx)
 }
 
 func (p *Pipelines) GetStep(po *PipelinesOptions) (interface{}, error) {
 	urlStr := p.c.requestUrl("/repositories/%s/%s/pipelines/%s/steps/%s", po.Owner, po.RepoSlug, po.IDOrUuid, po.StepUuid)
-	return p.c.execute("GET", urlStr, "")
+	return p.c.executeWithContext("GET", urlStr, "", po.ctx)
 }
 
 func (p *Pipelines) GetLog(po *PipelinesOptions) (string, error) {
 	urlStr := p.c.requestUrl("/repositories/%s/%s/pipelines/%s/steps/%s/log", po.Owner, po.RepoSlug, po.IDOrUuid, po.StepUuid)
-	responseBody, err := p.c.executeRaw("GET", urlStr, "")
+	responseBody, err := p.c.executeRawWithContext("GET", urlStr, "", po.ctx)
 	if err != nil {
 		return "", err
 	}

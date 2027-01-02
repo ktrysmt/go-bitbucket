@@ -1,6 +1,7 @@
 package bitbucket
 
 import (
+	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
@@ -356,7 +357,7 @@ func TestExecuteRaw_Success(t *testing.T) {
 	defer server.Close()
 
 	urlStr := client.requestUrl("/repositories/%s/%s/diff/abc123", "owner", "repo")
-	body, err := client.executeRaw("GET", urlStr, "")
+	body, err := client.executeRawWithContext("GET", urlStr, "", context.Background())
 
 	require.NoError(t, err)
 	defer func() { _ = body.Close() }()
@@ -373,7 +374,7 @@ func TestExecuteRaw_ErrorResponse(t *testing.T) {
 	defer server.Close()
 
 	urlStr := client.requestUrl("/repositories/%s/%s/diff/abc123", "owner", "repo")
-	_, err := client.executeRaw("GET", urlStr, "")
+	_, err := client.executeRawWithContext("GET", urlStr, "", context.Background())
 
 	assert.Error(t, err)
 }

@@ -106,7 +106,7 @@ func (sk *SSHKeys) Create(ro *SSHKeyOptions) (*SSHKey, error) {
 		return nil, err
 	}
 	urlStr := sk.c.requestUrl("/users/%s/ssh-keys", ro.Owner)
-	response, err := sk.c.execute("POST", urlStr, data)
+	response, err := sk.c.executeWithContext("POST", urlStr, data, ro.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -116,7 +116,7 @@ func (sk *SSHKeys) Create(ro *SSHKeyOptions) (*SSHKey, error) {
 
 func (sk *SSHKeys) Get(ro *SSHKeyOptions) (*SSHKey, error) {
 	urlStr := sk.c.requestUrl("/users/%s/ssh-keys/%s", ro.Owner, ro.Uuid)
-	response, err := sk.c.execute("GET", urlStr, "")
+	response, err := sk.c.executeWithContext("GET", urlStr, "", ro.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -126,5 +126,5 @@ func (sk *SSHKeys) Get(ro *SSHKeyOptions) (*SSHKey, error) {
 
 func (sk *SSHKeys) Delete(ro *SSHKeyOptions) (interface{}, error) {
 	urlStr := sk.c.requestUrl("/users/%s/ssh-keys/%s", ro.Owner, ro.Uuid)
-	return sk.c.execute("DELETE", urlStr, "")
+	return sk.c.executeWithContext("DELETE", urlStr, "", ro.ctx)
 }

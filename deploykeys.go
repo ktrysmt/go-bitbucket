@@ -115,7 +115,7 @@ func (dk *DeployKeys) Create(opt *DeployKeyOptions) (*DeployKey, error) {
 
 func (dk *DeployKeys) Get(opt *DeployKeyOptions) (*DeployKey, error) {
 	urlStr := dk.c.requestUrl("/repositories/%s/%s/deploy-keys/%d", opt.Owner, opt.RepoSlug, opt.Id)
-	response, err := dk.c.execute("GET", urlStr, "")
+	response, err := dk.c.executeWithContext("GET", urlStr, "", opt.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -125,12 +125,12 @@ func (dk *DeployKeys) Get(opt *DeployKeyOptions) (*DeployKey, error) {
 
 func (dk *DeployKeys) Delete(opt *DeployKeyOptions) (interface{}, error) {
 	urlStr := dk.c.requestUrl("/repositories/%s/%s/deploy-keys/%d", opt.Owner, opt.RepoSlug, opt.Id)
-	return dk.c.execute("DELETE", urlStr, "")
+	return dk.c.executeWithContext("DELETE", urlStr, "", opt.ctx)
 }
 
 func (dk *DeployKeys) List(opt *DeployKeyOptions) (*DeployKeysRes, error) {
 	urlStr := dk.c.requestUrl("/repositories/%s/%s/deploy-keys", opt.Owner, opt.RepoSlug)
-	response, err := dk.c.execute("GET", urlStr, "")
+	response, err := dk.c.executeWithContext("GET", urlStr, "", opt.ctx)
 	if err != nil {
 		return nil, err
 	}

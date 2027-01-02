@@ -50,7 +50,7 @@ func (r *Repositories) ListForAccount(ro *RepositoriesOptions) (*RepositoriesRes
 	}
 	urlAsUrl.RawQuery = q.Encode()
 	urlStr = urlAsUrl.String()
-	repos, err := r.c.executePaginated("GET", urlStr, "", ro.Page)
+	repos, err := r.c.executePaginatedWithContext("GET", urlStr, "", ro.Page, ro.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -71,7 +71,7 @@ func (r *Repositories) ListForTeam(ro *RepositoriesOptions) (*RepositoriesRes, e
 func (r *Repositories) ListProject(ro *RepositoriesOptions) (*RepositoriesRes, error) {
 	urlPath := r.c.requestUrl("/repositories")
 	urlPath += fmt.Sprintf("/%s/?q=project.key=\"%s\"", ro.Owner, ro.Project)
-	repos, err := r.c.executePaginated("GET", urlPath, "", nil)
+	repos, err := r.c.executePaginatedWithContext("GET", urlPath, "", nil, ro.ctx)
 	if err != nil {
 		return nil, err
 	}

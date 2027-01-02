@@ -37,17 +37,17 @@ func (p *Issues) Gets(io *IssuesOptions) (interface{}, error) {
 		url.RawQuery = query.Encode()
 	}
 
-	return p.c.executePaginated("GET", url.String(), "", nil)
+	return p.c.executePaginatedWithContext("GET", url.String(), "", nil, io.ctx)
 }
 
 func (p *Issues) Get(io *IssuesOptions) (interface{}, error) {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + io.Owner + "/" + io.RepoSlug + "/issues/" + io.ID
-	return p.c.execute("GET", urlStr, "")
+	return p.c.executeWithContext("GET", urlStr, "", io.ctx)
 }
 
 func (p *Issues) Delete(io *IssuesOptions) (interface{}, error) {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + io.Owner + "/" + io.RepoSlug + "/issues/" + io.ID
-	return p.c.execute("DELETE", urlStr, "")
+	return p.c.executeWithContext("DELETE", urlStr, "", io.ctx)
 }
 
 func (p *Issues) Update(io *IssuesOptions) (interface{}, error) {
@@ -56,7 +56,7 @@ func (p *Issues) Update(io *IssuesOptions) (interface{}, error) {
 		return nil, err
 	}
 	urlStr := p.c.requestUrl("/repositories/%s/%s/issues/%s", io.Owner, io.RepoSlug, io.ID)
-	return p.c.execute("PUT", urlStr, data)
+	return p.c.executeWithContext("PUT", urlStr, data, io.ctx)
 }
 
 func (p *Issues) Create(io *IssuesOptions) (interface{}, error) {
@@ -71,7 +71,7 @@ func (p *Issues) Create(io *IssuesOptions) (interface{}, error) {
 func (p *Issues) GetVote(io *IssuesOptions) (bool, interface{}, error) {
 	// A 404 indicates that the user hasn't voted
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + io.Owner + "/" + io.RepoSlug + "/issues/" + io.ID + "/vote"
-	data, err := p.c.execute("GET", urlStr, "")
+	data, err := p.c.executeWithContext("GET", urlStr, "", io.ctx)
 	if err != nil && strings.HasPrefix(err.Error(), "404") {
 		return false, data, nil
 	}
@@ -80,20 +80,20 @@ func (p *Issues) GetVote(io *IssuesOptions) (bool, interface{}, error) {
 
 func (p *Issues) PutVote(io *IssuesOptions) error {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + io.Owner + "/" + io.RepoSlug + "/issues/" + io.ID + "/vote"
-	_, err := p.c.execute("PUT", urlStr, "")
+	_, err := p.c.executeWithContext("PUT", urlStr, "", io.ctx)
 	return err
 }
 
 func (p *Issues) DeleteVote(io *IssuesOptions) error {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + io.Owner + "/" + io.RepoSlug + "/issues/" + io.ID + "/vote"
-	_, err := p.c.execute("DELETE", urlStr, "")
+	_, err := p.c.executeWithContext("DELETE", urlStr, "", io.ctx)
 	return err
 }
 
 func (p *Issues) GetWatch(io *IssuesOptions) (bool, interface{}, error) {
 	// A 404 indicates that the user hasn't watchd
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + io.Owner + "/" + io.RepoSlug + "/issues/" + io.ID + "/watch"
-	data, err := p.c.execute("GET", urlStr, "")
+	data, err := p.c.executeWithContext("GET", urlStr, "", io.ctx)
 	if err != nil && strings.HasPrefix(err.Error(), "404") {
 		return false, data, nil
 	}
@@ -102,13 +102,13 @@ func (p *Issues) GetWatch(io *IssuesOptions) (bool, interface{}, error) {
 
 func (p *Issues) PutWatch(io *IssuesOptions) error {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + io.Owner + "/" + io.RepoSlug + "/issues/" + io.ID + "/watch"
-	_, err := p.c.execute("PUT", urlStr, "")
+	_, err := p.c.executeWithContext("PUT", urlStr, "", io.ctx)
 	return err
 }
 
 func (p *Issues) DeleteWatch(io *IssuesOptions) error {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + io.Owner + "/" + io.RepoSlug + "/issues/" + io.ID + "/watch"
-	_, err := p.c.execute("DELETE", urlStr, "")
+	_, err := p.c.executeWithContext("DELETE", urlStr, "", io.ctx)
 	return err
 }
 
@@ -186,7 +186,7 @@ func (p *Issues) GetComments(ico *IssueCommentsOptions) (interface{}, error) {
 		query.Set("sort", ico.Sort)
 		url.RawQuery = query.Encode()
 	}
-	return p.c.execute("GET", url.String(), "")
+	return p.c.executeWithContext("GET", url.String(), "", ico.ctx)
 }
 
 func (p *Issues) CreateComment(ico *IssueCommentsOptions) (interface{}, error) {
@@ -203,7 +203,7 @@ func (p *Issues) CreateComment(ico *IssueCommentsOptions) (interface{}, error) {
 
 func (p *Issues) GetComment(ico *IssueCommentsOptions) (interface{}, error) {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + ico.Owner + "/" + ico.RepoSlug + "/issues/" + ico.ID + "/comments/" + ico.CommentID
-	return p.c.execute("GET", urlStr, "")
+	return p.c.executeWithContext("GET", urlStr, "", ico.ctx)
 }
 
 func (p *Issues) UpdateComment(ico *IssueCommentsOptions) (interface{}, error) {
@@ -215,13 +215,13 @@ func (p *Issues) UpdateComment(ico *IssueCommentsOptions) (interface{}, error) {
 		return nil, err
 	}
 
-	return p.c.execute("PUT", urlStr, data)
+	return p.c.executeWithContext("PUT", urlStr, data, ico.ctx)
 
 }
 
 func (p *Issues) DeleteComment(ico *IssueCommentsOptions) (interface{}, error) {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + ico.Owner + "/" + ico.RepoSlug + "/issues/" + ico.ID + "/comments/" + ico.CommentID
-	return p.c.execute("DELETE", urlStr, "")
+	return p.c.executeWithContext("DELETE", urlStr, "", ico.ctx)
 }
 
 func (p *Issues) buildCommentBody(ico *IssueCommentsOptions) (string, error) {
@@ -255,7 +255,7 @@ func (p *Issues) GetChanges(ico *IssueChangesOptions) (interface{}, error) {
 		url.RawQuery = query.Encode()
 	}
 
-	return p.c.execute("GET", url.String(), "")
+	return p.c.executeWithContext("GET", url.String(), "", ico.ctx)
 }
 
 func (p *Issues) CreateChange(ico *IssueChangesOptions) (interface{}, error) {
@@ -293,5 +293,5 @@ func (p *Issues) CreateChange(ico *IssueChangesOptions) (interface{}, error) {
 
 func (p *Issues) GetChange(ico *IssueChangesOptions) (interface{}, error) {
 	urlStr := p.c.GetApiBaseURL() + "/repositories/" + ico.Owner + "/" + ico.RepoSlug + "/issues/" + ico.ID + "/changes/" + ico.ChangeID
-	return p.c.execute("GET", urlStr, "")
+	return p.c.executeWithContext("GET", urlStr, "", ico.ctx)
 }

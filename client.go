@@ -383,7 +383,7 @@ func (c *Client) SetApiBaseURL(urlStr url.URL) {
 	c.apiBaseURL = &urlStr
 }
 
-func (c *Client) executeRaw(method string, urlStr string, text string) (io.ReadCloser, error) {
+func (c *Client) executeRawWithContext(method string, urlStr string, text string, ctx context.Context) (io.ReadCloser, error) {
 	body := strings.NewReader(text)
 
 	req, err := http.NewRequest(method, urlStr, body)
@@ -392,6 +392,9 @@ func (c *Client) executeRaw(method string, urlStr string, text string) (io.ReadC
 	}
 	if text != "" {
 		req.Header.Set("Content-Type", "application/json")
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
 	}
 
 	c.authenticateRequest(req)
@@ -424,6 +427,10 @@ func (c *Client) executeWithContext(method string, urlStr string, text string, c
 }
 
 func (c *Client) executePaginated(method string, urlStr string, text string, page *int) (interface{}, error) {
+	return c.executePaginatedWithContext(method, urlStr, text, page, context.Background())
+}
+
+func (c *Client) executePaginatedWithContext(method string, urlStr string, text string, page *int, ctx context.Context) (interface{}, error) {
 	if c.Pagelen != DEFAULT_PAGE_LENGTH {
 		urlObj, err := url.Parse(urlStr)
 		if err != nil {
@@ -442,6 +449,9 @@ func (c *Client) executePaginated(method string, urlStr string, text string, pag
 	}
 	if text != "" {
 		req.Header.Set("Content-Type", "application/json")
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
 	}
 
 	c.authenticateRequest(req)
@@ -598,7 +608,7 @@ func (c *Client) doPaginatedRequest(req *http.Request, page *int, emptyResponse 
 				break
 			}
 			curPage++
-			newReq, err := http.NewRequest(req.Method, responsePaginated.Next, nil)
+			newReq, err := http.NewRequestWithContext(req.Context(), req.Method, responsePaginated.Next, nil)
 			if err != nil {
 				return resBody, err
 			}

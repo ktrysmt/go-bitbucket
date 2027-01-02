@@ -149,6 +149,12 @@ type RepositoriesOptions struct {
 	Role    string  `json:"role"` // role=[owner|admin|contributor|member]
 	Page    *int    `json:"page"`
 	Keyword *string `json:"keyword"`
+	ctx     context.Context
+}
+
+func (o *RepositoriesOptions) WithContext(ctx context.Context) *RepositoriesOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryOptions struct {
@@ -200,6 +206,12 @@ type RepositoryFilesOptions struct {
 	Ref      string `json:"ref"`
 	Path     string `json:"path"`
 	MaxDepth int    `json:"max_depth"`
+	ctx      context.Context
+}
+
+func (o *RepositoryFilesOptions) WithContext(ctx context.Context) *RepositoryFilesOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryBlobOptions struct {
@@ -207,6 +219,12 @@ type RepositoryBlobOptions struct {
 	RepoSlug string `json:"repo_slug"`
 	Ref      string `json:"ref"`
 	Path     string `json:"path"`
+	ctx      context.Context
+}
+
+func (o *RepositoryBlobOptions) WithContext(ctx context.Context) *RepositoryBlobOptions {
+	o.ctx = ctx
+	return o
 }
 
 type File struct {
@@ -271,6 +289,12 @@ type RepositoryRefOptions struct {
 	MaxDepth  int    `json:"max_depth"`
 	Name      string `json:"name"`
 	BranchFlg bool
+	ctx       context.Context
+}
+
+func (o *RepositoryRefOptions) WithContext(ctx context.Context) *RepositoryRefOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryBranchOptions struct {
@@ -282,6 +306,12 @@ type RepositoryBranchOptions struct {
 	Pagelen    int    `json:"pagelen"`
 	MaxDepth   int    `json:"max_depth"`
 	BranchName string `json:"branch_name"`
+	ctx        context.Context
+}
+
+func (o *RepositoryBranchOptions) WithContext(ctx context.Context) *RepositoryBranchOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryBranchCreationOptions struct {
@@ -289,6 +319,12 @@ type RepositoryBranchCreationOptions struct {
 	RepoSlug string                 `json:"repo_slug"`
 	Name     string                 `json:"name"`
 	Target   RepositoryBranchTarget `json:"target"`
+	ctx      context.Context
+}
+
+func (o *RepositoryBranchCreationOptions) WithContext(ctx context.Context) *RepositoryBranchCreationOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryBranchDeleteOptions struct {
@@ -297,6 +333,12 @@ type RepositoryBranchDeleteOptions struct {
 	RepoUUID string `json:"repo_uuid"`
 	RefName  string `json:"name"`
 	RefUUID  string `json:"ref_uuid"`
+	ctx      context.Context
+}
+
+func (o *RepositoryBranchDeleteOptions) WithContext(ctx context.Context) *RepositoryBranchDeleteOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryTagDeleteOptions struct {
@@ -305,6 +347,12 @@ type RepositoryTagDeleteOptions struct {
 	RepoUUID string `json:"repo_uuid"`
 	TagName  string `json:"name"`
 	TagUUID  string `json:"tag_uuid"`
+	ctx      context.Context
+}
+
+func (o *RepositoryTagDeleteOptions) WithContext(ctx context.Context) *RepositoryTagDeleteOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryBranchTarget struct {
@@ -319,6 +367,12 @@ type RepositoryTagOptions struct {
 	PageNum  int    `json:"page"`
 	Pagelen  int    `json:"pagelen"`
 	MaxDepth int    `json:"max_depth"`
+	ctx      context.Context
+}
+
+func (o *RepositoryTagOptions) WithContext(ctx context.Context) *RepositoryTagOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryTagCreationOptions struct {
@@ -326,6 +380,12 @@ type RepositoryTagCreationOptions struct {
 	RepoSlug string              `json:"repo_slug"`
 	Name     string              `json:"name"`
 	Target   RepositoryTagTarget `json:"target"`
+	ctx      context.Context
+}
+
+func (o *RepositoryTagCreationOptions) WithContext(ctx context.Context) *RepositoryTagCreationOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryTagTarget struct {
@@ -495,6 +555,12 @@ type DiffOptions struct {
 	Binary            bool   `json:"binary"`
 	Renames           bool   `json:"renames"`
 	Topic             bool   `json:"topic"`
+	ctx               context.Context
+}
+
+func (o *DiffOptions) WithContext(ctx context.Context) *DiffOptions {
+	o.ctx = ctx
+	return o
 }
 
 type DiffStatOptions struct {
@@ -512,6 +578,12 @@ type DiffStatOptions struct {
 	Pagelen  int    `json:"pagelen"`
 	MaxDepth int    `json:"max_depth"`
 	Fields   []string
+	ctx      context.Context
+}
+
+func (o *DiffStatOptions) WithContext(ctx context.Context) *DiffStatOptions {
+	o.ctx = ctx
+	return o
 }
 
 type WebhooksOptions struct {
@@ -535,12 +607,24 @@ type RepositoryPipelineOptions struct {
 	Owner    string `json:"owner"`
 	RepoSlug string `json:"repo_slug"`
 	Enabled  bool   `json:"has_pipelines"`
+	ctx      context.Context
+}
+
+func (o *RepositoryPipelineOptions) WithContext(ctx context.Context) *RepositoryPipelineOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryDefaultReviewerOptions struct {
 	Owner    string `json:"owner"`
 	RepoSlug string `json:"repo_slug"`
 	Username string `json:"username"`
+	ctx      context.Context
+}
+
+func (o *RepositoryDefaultReviewerOptions) WithContext(ctx context.Context) *RepositoryDefaultReviewerOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryPipelineVariablesOptions struct {
@@ -551,6 +635,12 @@ type RepositoryPipelineVariablesOptions struct {
 	PageNum  int    `json:"page"`
 	Pagelen  int    `json:"pagelen"`
 	MaxDepth int    `json:"max_depth"`
+	ctx      context.Context
+}
+
+func (o *RepositoryPipelineVariablesOptions) WithContext(ctx context.Context) *RepositoryPipelineVariablesOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryPipelineVariableOptions struct {
@@ -572,6 +662,12 @@ type RepositoryPipelineVariableDeleteOptions struct {
 	Owner    string `json:"owner"`
 	RepoSlug string `json:"repo_slug"`
 	Uuid     string `json:"uuid"`
+	ctx      context.Context
+}
+
+func (o *RepositoryPipelineVariableDeleteOptions) WithContext(ctx context.Context) *RepositoryPipelineVariableDeleteOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryPipelineKeyPairOptions struct {
@@ -579,17 +675,35 @@ type RepositoryPipelineKeyPairOptions struct {
 	RepoSlug   string `json:"repo_slug"`
 	PrivateKey string `json:"private_key"`
 	PublicKey  string `json:"public_key"`
+	ctx        context.Context
+}
+
+func (o *RepositoryPipelineKeyPairOptions) WithContext(ctx context.Context) *RepositoryPipelineKeyPairOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryPipelineBuildNumberOptions struct {
 	Owner    string `json:"owner"`
 	RepoSlug string `json:"repo_slug"`
 	Next     int    `json:"next"`
+	ctx      context.Context
+}
+
+func (o *RepositoryPipelineBuildNumberOptions) WithContext(ctx context.Context) *RepositoryPipelineBuildNumberOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryBranchingModelOptions struct {
 	Owner    string `json:"owner"`
 	RepoSlug string `json:"repo_slug"`
+	ctx      context.Context
+}
+
+func (o *RepositoryBranchingModelOptions) WithContext(ctx context.Context) *RepositoryBranchingModelOptions {
+	o.ctx = ctx
+	return o
 }
 
 type DownloadsOptions struct {
@@ -621,11 +735,23 @@ type PipelinesOptions struct {
 	Sort     string `json:"sort"`
 	IDOrUuid string `json:"ID"`
 	StepUuid string `json:"StepUUID"`
+	ctx      context.Context
+}
+
+func (o *PipelinesOptions) WithContext(ctx context.Context) *PipelinesOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryEnvironmentsOptions struct {
 	Owner    string `json:"owner"`
 	RepoSlug string `json:"repo_slug"`
+	ctx      context.Context
+}
+
+func (o *RepositoryEnvironmentsOptions) WithContext(ctx context.Context) *RepositoryEnvironmentsOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryGroupPermissionsOptions struct {
@@ -633,6 +759,12 @@ type RepositoryGroupPermissionsOptions struct {
 	RepoSlug   string `json:"repo_slug"`
 	Group      string `json:"group"`
 	Permission string `json:"permission"`
+	ctx        context.Context
+}
+
+func (o *RepositoryGroupPermissionsOptions) WithContext(ctx context.Context) *RepositoryGroupPermissionsOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryUserPermissionsOptions struct {
@@ -640,6 +772,12 @@ type RepositoryUserPermissionsOptions struct {
 	RepoSlug   string `json:"repo_slug"`
 	User       string `json:"user"`
 	Permission string `json:"permission"`
+	ctx        context.Context
+}
+
+func (o *RepositoryUserPermissionsOptions) WithContext(ctx context.Context) *RepositoryUserPermissionsOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryEnvironmentTypeOption int
@@ -673,6 +811,12 @@ type RepositoryEnvironmentDeleteOptions struct {
 	Owner    string `json:"owner"`
 	RepoSlug string `json:"repo_slug"`
 	Uuid     string `json:"uuid"`
+	ctx      context.Context
+}
+
+func (o *RepositoryEnvironmentDeleteOptions) WithContext(ctx context.Context) *RepositoryEnvironmentDeleteOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryDeploymentVariablesOptions struct {
@@ -684,6 +828,12 @@ type RepositoryDeploymentVariablesOptions struct {
 	PageNum     int          `json:"page"`
 	Pagelen     int          `json:"pagelen"`
 	MaxDepth    int          `json:"max_depth"`
+	ctx         context.Context
+}
+
+func (o *RepositoryDeploymentVariablesOptions) WithContext(ctx context.Context) *RepositoryDeploymentVariablesOptions {
+	o.ctx = ctx
+	return o
 }
 
 type RepositoryDeploymentVariableOptions struct {
@@ -707,6 +857,12 @@ type RepositoryDeploymentVariableDeleteOptions struct {
 	RepoSlug    string       `json:"repo_slug"`
 	Environment *Environment `json:"environment"`
 	Uuid        string       `json:"uuid"`
+	ctx         context.Context
+}
+
+func (o *RepositoryDeploymentVariableDeleteOptions) WithContext(ctx context.Context) *RepositoryDeploymentVariableDeleteOptions {
+	o.ctx = ctx
+	return o
 }
 
 type DeployKeyOptions struct {
@@ -728,4 +884,10 @@ type SSHKeyOptions struct {
 	Uuid  string `json:"uuid"`
 	Label string `json:"label"`
 	Key   string `json:"key"`
+	ctx   context.Context
+}
+
+func (o *SSHKeyOptions) WithContext(ctx context.Context) *SSHKeyOptions {
+	o.ctx = ctx
+	return o
 }
