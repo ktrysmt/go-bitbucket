@@ -9,5 +9,12 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "daily"
-      
-   
+    # One PR for all modules: separate PRs conflict with each other in go.mod/go.sum.
+    groups:
+      go-modules:
+        patterns:
+          - "*"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
