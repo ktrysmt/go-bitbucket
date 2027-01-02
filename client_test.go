@@ -849,7 +849,11 @@ func TestExecutePaginated_FollowingPages(t *testing.T) {
 				assert.Nil(t, result)
 			} else {
 				require.NoError(t, err)
-				assert.Equal(t, tt.wantValues, result.(map[string]interface{})["values"])
+				page := result.(map[string]interface{})
+				assert.Equal(t, tt.wantValues, page["values"])
+				assert.Equal(t, float64(1), page["size"])
+				assert.Equal(t, float64(10), page["pagelen"])
+				assert.Empty(t, page["next"])
 			}
 			assert.Equal(t, int32(2), transport.opened.Load())
 			assert.Equal(t, transport.opened.Load(), transport.closed.Load(), "every response body must be closed")

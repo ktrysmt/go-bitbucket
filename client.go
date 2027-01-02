@@ -613,10 +613,15 @@ func (c *Client) doPaginatedRequest(req *http.Request, page *int, emptyResponse 
 				return resBody, err
 			}
 			c.authenticateRequest(newReq)
-			responsePaginated, err = c.fetchPage(newReq)
+			nextPage, err := c.fetchPage(newReq)
 			if err != nil {
 				return nil, err
 			}
+			if nextPage == nil {
+				responsePaginated.Next = ""
+				break
+			}
+			responsePaginated = nextPage
 			values = append(values, responsePaginated.Values...)
 		}
 		responsePaginated.Values = values
@@ -633,16 +638,15 @@ func (c *Client) doPaginatedRequest(req *http.Request, page *int, emptyResponse 
 	return result, nil
 }
 
-// fetchPage requests one page that follows the first one. A page without
-// content ends the pagination, because it has no next link.
+// fetchPage requests one page that follows the first one. It returns nil when
+// the page has no content.
 func (c *Client) fetchPage(req *http.Request) (*Response, error) {
-	page := &Response{}
 	resBody, err := c.doRawRequest(req, false)
 	if err != nil {
 		return nil, err
 	}
 	if resBody == nil {
-		return page, nil
+		return nil, nil
 	}
 	defer resBody.Close()
 
@@ -650,6 +654,7 @@ func (c *Client) fetchPage(req *http.Request) (*Response, error) {
 	if err != nil {
 		return nil, err
 	}
+	page := &Response{}
 	if err := json.Unmarshal(responseBytes, page); err != nil {
 		return nil, fmt.Errorf("failed to decode %s: %w", req.URL, err)
 	}
