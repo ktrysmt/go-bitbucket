@@ -101,7 +101,7 @@ func (w *Workspace) Members(teamname string) (*WorkspaceMembers, error) {
 }
 
 func (w *Workspace) Projects(teamname string) (*ProjectsRes, error) {
-	urlStr := w.c.requestUrl("/workspaces/%s/projects/", teamname)
+	urlStr := w.c.requestUrl("/workspaces/%s/projects", teamname)
 	response, err := w.c.executePaginated("GET", urlStr, "", nil)
 	if err != nil {
 		return nil, err

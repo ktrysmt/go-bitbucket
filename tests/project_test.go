@@ -52,13 +52,13 @@ func TestProjectCreate_isPrivateTrue(t *testing.T) {
 	}
 
 	if project.Name != projectName {
-		t.Error("The project `Name` attribute does not match the expected value.")
+		mismatch(t, "The project `Name` attribute does not match the expected value.")
 	}
 	if project.Key != projectKey {
-		t.Error("The project `Key` attribute does not match the expected value.")
+		mismatch(t, "The project `Key` attribute does not match the expected value.")
 	}
 	if project.Is_private != true {
-		t.Error("The project `Is_private` attribute does not match the expected value.")
+		mismatch(t, "The project `Is_private` attribute does not match the expected value.")
 	}
 
 	// Delete the project, so we can keep a clean test environment
@@ -85,13 +85,13 @@ func TestProjectCreate_isPrivateFalse(t *testing.T) {
 	}
 
 	if project.Name != projectName {
-		t.Error("The project `Name` attribute does not match the expected value.")
+		mismatch(t, "The project `Name` attribute does not match the expected value.")
 	}
 	if project.Key != projectKey {
-		t.Error("The project `Key` attribute does not match the expected value.")
+		mismatch(t, "The project `Key` attribute does not match the expected value.")
 	}
 	if project.Is_private != false {
-		t.Error("The project `Is_private` attribute does not match the expected value.")
+		mismatch(t, "The project `Is_private` attribute does not match the expected value.")
 	}
 
 	// Delete the project, so we can keep a clean test environment

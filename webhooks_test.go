@@ -37,7 +37,7 @@ func TestWebhooksList_Success(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, "GET", receivedMethod)
-	assert.Equal(t, "/2.0/repositories/owner/repo/hooks/", receivedPath)
+	assert.Equal(t, "/2.0/repositories/owner/repo/hooks", receivedPath)
 	assert.Len(t, webhooks, 1)
 	assert.Equal(t, "{hook-1}", webhooks[0].Uuid)
 	assert.Equal(t, "https://example.com/hook1", webhooks[0].Url)
@@ -67,7 +67,7 @@ func TestWebhooksGets_Success(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, "GET", receivedMethod)
-	assert.Equal(t, "/2.0/repositories/owner/repo/hooks/", receivedPath)
+	assert.Equal(t, "/2.0/repositories/owner/repo/hooks", receivedPath)
 	require.NotNil(t, result)
 	resultMap, ok := result.(map[string]interface{})
 	require.True(t, ok, "result should be a map")

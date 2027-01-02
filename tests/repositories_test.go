@@ -46,7 +46,7 @@ func TestListForAccount(t *testing.T) {
 		}
 	}
 	if !found {
-		t.Error("Did not find repository in list")
+		mismatch(t, "Did not find repository in list")
 	}
 }
 
@@ -90,7 +90,7 @@ func TestListForAccountWithKeyword(t *testing.T) {
 			}
 		}
 		if !found {
-			t.Error("Did not find repository in list")
+			mismatch(t, "Did not find repository in list")
 		}
 	})
 	t.Run("keyword and role", func(t *testing.T) {
@@ -111,7 +111,7 @@ func TestListForAccountWithKeyword(t *testing.T) {
 			}
 		}
 		if !found {
-			t.Error("Did not find repository in list")
+			mismatch(t, "Did not find repository in list")
 		}
 	})
 }
@@ -157,6 +157,6 @@ func TestListForTeam(t *testing.T) {
 		}
 	}
 	if !found {
-		t.Error("Did not find repository in list")
+		mismatch(t, "Did not find repository in list")
 	}
 }

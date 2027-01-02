@@ -56,19 +56,19 @@ func TestWebhook(t *testing.T) {
 		}
 
 		if webhook.Description != "go-bb-test" {
-			t.Error("The webhook `description` attribute does not match the expected value.")
+			mismatch(t, "The webhook `description` attribute does not match the expected value.")
 		}
 		if webhook.Url != "https://example.com" {
-			t.Error("The webhook `url` attribute does not match the expected value.")
+			mismatch(t, "The webhook `url` attribute does not match the expected value.")
 		}
 		if webhook.Active != false {
-			t.Error("The webhook `active` attribute does not match the expected value.")
+			mismatch(t, "The webhook `active` attribute does not match the expected value.")
 		}
 		if len(webhook.Events) != 2 {
-			t.Error("The webhook `events` attribute does not match the expected value.")
+			mismatch(t, "The webhook `events` attribute does not match the expected value.")
 		}
 		if webhook.Secret != "unsecureSecret" {
-			t.Error("The webhook `secret` attribute does not match the expected value.")
+			mismatch(t, "The webhook `secret` attribute does not match the expected value.")
 		}
 
 		webhookResourceUuid = webhook.Uuid
@@ -90,19 +90,19 @@ func TestWebhook(t *testing.T) {
 		}
 
 		if webhook.Description != "go-bb-test" {
-			t.Error("The webhook `description` attribute does not match the expected value.")
+			mismatch(t, "The webhook `description` attribute does not match the expected value.")
 		}
 		if webhook.Url != "https://example.com" {
-			t.Error("The webhook `url` attribute does not match the expected value.")
+			mismatch(t, "The webhook `url` attribute does not match the expected value.")
 		}
 		if webhook.Active != false {
-			t.Error("The webhook `active` attribute does not match the expected value.")
+			mismatch(t, "The webhook `active` attribute does not match the expected value.")
 		}
 		if len(webhook.Events) != 2 {
-			t.Error("The webhook `events` attribute does not match the expected value.")
+			mismatch(t, "The webhook `events` attribute does not match the expected value.")
 		}
 		if webhook.Secret != "unsecureSecret" {
-			t.Error("The webhook `secret` attribute does not match the expected value.")
+			mismatch(t, "The webhook `secret` attribute does not match the expected value.")
 		}
 	})
 
@@ -126,19 +126,19 @@ func TestWebhook(t *testing.T) {
 		}
 
 		if webhook.Description != "go-bb-test-new" {
-			t.Error("The webhook `description` attribute does not match the expected value.")
+			mismatch(t, "The webhook `description` attribute does not match the expected value.")
 		}
 		if webhook.Url != "https://new-example.com" {
-			t.Error("The webhook `url` attribute does not match the expected value.")
+			mismatch(t, "The webhook `url` attribute does not match the expected value.")
 		}
 		if webhook.Active != false {
-			t.Error("The webhook `active` attribute does not match the expected value.")
+			mismatch(t, "The webhook `active` attribute does not match the expected value.")
 		}
 		if len(webhook.Events) != 3 {
-			t.Error("The webhook `events` attribute does not match the expected value.")
+			mismatch(t, "The webhook `events` attribute does not match the expected value.")
 		}
 		if webhook.Secret != "newUnsecureSecret" {
-			t.Error("The webhook `secret` attribute does not match the expected value.")
+			mismatch(t, "The webhook `secret` attribute does not match the expected value.")
 		}
 	})
 
@@ -210,8 +210,7 @@ func TestWebhook(t *testing.T) {
 
 		values := responseMap["values"].([]interface{})
 		if len(values) != expectedNumberOfWebhooks {
-			t.Error(fmt.Errorf("Expected %d webhooks but got %d. Response: %v", expectedNumberOfWebhooks, len(values), getsResponse))
-			return
+			mismatch(t, fmt.Errorf("Expected %d webhooks but got %d. Response: %v", expectedNumberOfWebhooks, len(values), getsResponse))
 		}
 
 		listResponse, err := c.Repositories.Webhooks.List(&bitbucket.WebhooksOptions{
@@ -225,8 +224,7 @@ func TestWebhook(t *testing.T) {
 		}
 
 		if len(listResponse) != expectedNumberOfWebhooks {
-			t.Error(fmt.Errorf("Expected %d webhooks but got %d. Response: %v", expectedNumberOfWebhooks, len(values), listResponse))
-			return
+			mismatch(t, fmt.Errorf("Expected %d webhooks but got %d. Response: %v", expectedNumberOfWebhooks, len(listResponse), listResponse))
 		}
 	})
 }

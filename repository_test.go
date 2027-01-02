@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -2719,4 +2720,89 @@ func TestListDeploymentVariables_Error(t *testing.T) {
 	_, err := client.Repositories.Repository.ListDeploymentVariables(opts)
 
 	assert.Error(t, err)
+}
+
+// Bitbucket documents these collections without a trailing slash.
+func TestRepositoryCollections_NoTrailingSlash(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name     string
+		wantPath string
+		call     func(r *Repository) error
+	}{
+		{"list pipeline variables", "/2.0/repositories/owner/repo/pipelines_config/variables", func(r *Repository) error {
+			_, err := r.ListPipelineVariables(&RepositoryPipelineVariablesOptions{Owner: "owner", RepoSlug: "repo"})
+			return err
+		}},
+		{"add pipeline variable", "/2.0/repositories/owner/repo/pipelines_config/variables", func(r *Repository) error {
+			_, err := r.AddPipelineVariable(&RepositoryPipelineVariableOptions{Owner: "owner", RepoSlug: "repo"})
+			return err
+		}},
+		{"list environments", "/2.0/repositories/owner/repo/environments", func(r *Repository) error {
+			_, err := r.ListEnvironments(&RepositoryEnvironmentsOptions{Owner: "owner", RepoSlug: "repo"})
+			return err
+		}},
+		{"add environment", "/2.0/repositories/owner/repo/environments", func(r *Repository) error {
+			_, err := r.AddEnvironment(&RepositoryEnvironmentOptions{Owner: "owner", RepoSlug: "repo"})
+			return err
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			client, server := setupMockServer(func(w http.ResponseWriter, r *http.Request) {
+				assert.Equal(t, tt.wantPath, r.URL.Path)
+				respondJSON(w, http.StatusOK, paginatedResponse([]interface{}{}))
+			})
+			defer server.Close()
+
+			require.NoError(t, tt.call(client.Repositories.Repository))
+		})
+	}
+}
+
+func TestGetRepository_Timestamps(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name  string
+		value string
+		want  time.Time
+	}{
+		{"fractional seconds", "2018-03-14T13:17:05.196003+00:00", time.Date(2018, 3, 14, 13, 17, 5, 196003000, time.UTC)},
+		{"whole seconds", "2018-03-14T13:17:05+00:00", time.Date(2018, 3, 14, 13, 17, 5, 0, time.UTC)},
+		{"zulu", "2018-03-14T13:17:05Z", time.Date(2018, 3, 14, 13, 17, 5, 0, time.UTC)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			client, server := setupMockServer(func(w http.ResponseWriter, r *http.Request) {
+				respondJSON(w, http.StatusOK, map[string]interface{}{"created_on": tt.value})
+			})
+			defer server.Close()
+
+			repo, err := client.Repositories.Repository.Get(&RepositoryOptions{Owner: "owner", RepoSlug: "repo"})
+
+			require.NoError(t, err)
+			require.NotNil(t, repo.CreatedOnTime)
+			assert.Equal(t, tt.want, *repo.CreatedOnTime)
+		})
+	}
+}
+
+func TestGetPipelineConfig_RepositoryTimestamps(t *testing.T) {
+	t.Parallel()
+	client, server := setupMockServer(func(w http.ResponseWriter, r *http.Request) {
+		respondJSON(w, http.StatusOK, map[string]interface{}{
+			"enabled":    true,
+			"repository": map[string]interface{}{"created_on": "2018-03-14T13:17:05.196003+00:00"},
+		})
+	})
+	defer server.Close()
+
+	config, err := client.Repositories.Repository.GetPipelineConfig(&RepositoryPipelineOptions{Owner: "owner", RepoSlug: "repo"})
+
+	require.NoError(t, err)
+	assert.True(t, config.Enabled)
+	require.NotNil(t, config.Repository.CreatedOnTime)
+	assert.Equal(t, time.Date(2018, 3, 14, 13, 17, 5, 196003000, time.UTC), *config.Repository.CreatedOnTime)
 }

@@ -45,7 +45,7 @@ func TestGetRepositoryRepositories(t *testing.T) {
 	}
 
 	if res.Full_name != owner+"/"+repo {
-		t.Error("Cannot catch repos full name.")
+		mismatch(t, "Cannot catch repos full name.")
 	}
 }
 
@@ -97,10 +97,10 @@ func TestCreateRepositoryRepositories(t *testing.T) {
 	}
 
 	if res.Full_name != owner+"/"+repoSlug {
-		t.Error("The repository `Full_name` attribute does not match the expected value.")
+		mismatch(t, "The repository `Full_name` attribute does not match the expected value.")
 	}
 	if res.Fork_policy != forkPolicy {
-		t.Error("The repository `Fork_policy` attribute does not match the expected value.")
+		mismatch(t, "The repository `Fork_policy` attribute does not match the expected value.")
 	}
 
 	// Clean up
@@ -166,7 +166,7 @@ func TestRepositoryUpdateForkPolicy(t *testing.T) {
 	}
 
 	if res.Fork_policy != forkPolicy {
-		t.Errorf("The repository's fork_policy did not match the expected: '%s'.", forkPolicy)
+		mismatch(t, "The repository's fork_policy did not match the expected:", forkPolicy)
 	}
 
 	forkPolicy = "no_public_forks"
@@ -182,7 +182,7 @@ func TestRepositoryUpdateForkPolicy(t *testing.T) {
 	}
 
 	if res.Fork_policy != forkPolicy {
-		t.Errorf("The repository's fork_policy did not match the expected: '%s'.", forkPolicy)
+		mismatch(t, "The repository's fork_policy did not match the expected:", forkPolicy)
 	}
 
 	forkPolicy = "no_forks"
@@ -198,7 +198,7 @@ func TestRepositoryUpdateForkPolicy(t *testing.T) {
 	}
 
 	if res.Fork_policy != forkPolicy {
-		t.Errorf("The repository's fork_policy did not match the expected: '%s'.", forkPolicy)
+		mismatch(t, "The repository's fork_policy did not match the expected:", forkPolicy)
 	}
 }
 
@@ -240,7 +240,7 @@ func TestGetRepositoryPipelineConfig(t *testing.T) {
 		t.Error("Cannot get pipeline config")
 	}
 	if res.Enabled != false {
-		t.Error("Got wrong pipelines config data")
+		mismatch(t, "Got wrong pipelines config data")
 	}
 }
 
@@ -283,7 +283,7 @@ func TestUpdateRepositoryPipelineConfig(t *testing.T) {
 		t.Error("Cannot update pipeline config")
 	}
 	if res.Enabled != true {
-		t.Error("Got wrong pipelines config data")
+		mismatch(t, "Got wrong pipelines config data")
 	}
 
 	opt = &bitbucket.RepositoryPipelineOptions{
@@ -301,7 +301,7 @@ func TestUpdateRepositoryPipelineConfig(t *testing.T) {
 		t.Error("Cannot update pipeline config")
 	}
 	if res.Enabled != false {
-		t.Error("Got wrong pipelines config data")
+		mismatch(t, "Got wrong pipelines config data")
 	}
 }
 
@@ -494,7 +494,7 @@ func TestGetRepositoryRefs(t *testing.T) {
 	}
 
 	if !(expected.n == "TestGetRepoRefsBranch" && expected.t == "branch") {
-		t.Error("Could not list refs/branch that was created in test setupBasicAuthTest")
+		mismatch(t, "Could not list refs/branch that was created in test setupBasicAuthTest")
 	}
 
 	// Cleanup

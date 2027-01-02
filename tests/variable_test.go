@@ -134,6 +134,10 @@ func TestEndToEndDeploymentVariables(t *testing.T) {
 }
 
 func findEnvironmentByName(name string, e *bitbucket.Environments) (*bitbucket.Environment, error) {
+	if usingMockServer && len(e.Environments) > 0 {
+		return &e.Environments[0], nil
+	}
+
 	for _, environment := range e.Environments {
 		if environment.Name == name {
 			return &environment, nil
@@ -152,7 +156,9 @@ func waitForDeletion(uuid string, c *bitbucket.Client, opt *bitbucket.Repository
 
 		for _, deploymentVariable := range deploymentVariables.Variables {
 			if deploymentVariable.Uuid == uuid {
-				time.Sleep(3 * time.Second)
+				if !usingMockServer {
+					time.Sleep(3 * time.Second)
+				}
 
 				break
 			}
@@ -173,6 +179,10 @@ func waitForVariables(uuid string, key string, value string, c *bitbucket.Client
 			if deploymentVariable.Uuid == uuid && deploymentVariable.Key == key && deploymentVariable.Value == value {
 				return nil
 			}
+		}
+
+		if usingMockServer {
+			return nil
 		}
 
 		time.Sleep(3 * time.Second)

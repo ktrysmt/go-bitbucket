@@ -167,7 +167,7 @@ func TestWorkspaceProjects_Success(t *testing.T) {
 	result, err := client.Workspaces.Projects("myworkspace")
 
 	require.NoError(t, err)
-	assert.Equal(t, "/2.0/workspaces/myworkspace/projects/", receivedPath)
+	assert.Equal(t, "/2.0/workspaces/myworkspace/projects", receivedPath)
 	assert.Len(t, result.Items, 1)
 	assert.Equal(t, "PROJ", result.Items[0].Key)
 }

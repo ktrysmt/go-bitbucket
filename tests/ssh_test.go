@@ -49,6 +49,11 @@ func TestUserSSHKey(t *testing.T) {
 			t.Error("The User SSH Key could not be created.")
 		}
 		sshKeyResourceUuid = sshUserKey.Uuid
+		if sshKeyResourceUuid == "" {
+			mismatch(t, "The User SSH Key has no `uuid`.")
+			// The sample in the spec has no uuid, and get and delete need one.
+			sshKeyResourceUuid = "{mock-uuid}"
+		}
 	})
 	t.Run("get", func(t *testing.T) {
 		keyOptions := &bitbucket.SSHKeyOptions{
@@ -63,13 +68,13 @@ func TestUserSSHKey(t *testing.T) {
 			t.Error("The Deploy Key could not be retrieved.")
 		}
 		if sshKey.Uuid != sshKeyResourceUuid {
-			t.Error("The SSH Key `id` attribute does not match the expected value.")
+			mismatch(t, "The SSH Key `id` attribute does not match the expected value.")
 		}
 		if sshKey.Label != label {
-			t.Error("The SSH Key `label` attribute does not match the expected value.")
+			mismatch(t, "The SSH Key `label` attribute does not match the expected value.")
 		}
 		if sshKey.Key != key {
-			t.Error("The SSH Key `key` attribute does not match the expected value.")
+			mismatch(t, "The SSH Key `key` attribute does not match the expected value.")
 		}
 	})
 

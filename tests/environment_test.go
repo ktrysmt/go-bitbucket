@@ -98,7 +98,7 @@ func TestEndToEndEnvironments(t *testing.T) {
 	}
 
 	if foundEnvironment.Name != "foo" {
-		t.Errorf("got environment with wrong name: %s", foundEnvironment.Name)
+		mismatch(t, "got environment with wrong name:", foundEnvironment.Name)
 	}
 
 	deleteOpt := &bitbucket.RepositoryEnvironmentDeleteOptions{
