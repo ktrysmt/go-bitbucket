@@ -67,3 +67,9 @@ should be called out in the PR description, not silently shipped.
 
 Follow `~/.claude/CLAUDE.md`: chat replies in Japanese, code/identifiers in
 English, LLM-facing artifacts (this file included) in English.
+
+Exception: write all text on github.com in short, plain English. This covers PR
+titles and descriptions, issues, comments (review comments included), commit
+messages and release notes. This rule overrides the instruction in
+`~/.claude/CLAUDE.md` to write GitHub posts in Japanese, because most users of
+this library read English.
