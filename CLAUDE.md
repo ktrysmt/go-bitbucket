@@ -15,10 +15,10 @@ for the full set. Swagger contract coverage is mandatory.
 
 ### Running the swagger suite
 
-The Prism mock server is launched via Docker (per `tests/README.md:17`):
+The Prism mock server is launched via Docker (per `tests/README.md`):
 
 ```sh
-docker run --rm -it -p 4010:4010 stoplight/prism:3 mock -h 0.0.0.0 https://bitbucket.org/api/swagger.json
+make test/swagger/server
 ```
 
 Then in a separate shell:
@@ -27,7 +27,11 @@ Then in a separate shell:
 make test/swagger
 ```
 
-If `docker run` does not come up (connection refused, daemon errors), verify
+All tests must pass. Do not point Prism at the original
+`https://bitbucket.org/api/swagger.json`: it answers 500 for schemas with
+circular references, which `tests/mockspec` removes.
+
+If the server does not come up (connection refused, daemon errors), verify
 that the Docker daemon (this repo's primary maintainer runs Rancher Desktop)
 is up before retrying:
 
@@ -35,7 +39,7 @@ is up before retrying:
 docker info >/dev/null 2>&1 || open -a "Rancher Desktop"
 ```
 
-Re-run the `docker run` command once `docker info` reports a healthy daemon.
+Re-run `make test/swagger/server` once `docker info` reports a healthy daemon.
 The same step works for Docker Desktop or OrbStack — substitute the app name
 in the `open -a` invocation.
 
@@ -55,9 +59,9 @@ coverage. Concretely:
    `gh release create vX.Y.Z --generate-notes`.
 
 If a swagger run surfaces a regression that is in scope of the PR or
-release, fix it before merging or tagging. Pre-existing swagger
-failures unrelated to the change should be called out in the PR
-description, not silently shipped.
+release, fix it before merging or tagging. Swagger failures unrelated to
+the change (for example, after Bitbucket updates its Swagger document)
+should be called out in the PR description, not silently shipped.
 
 ## Output language
 

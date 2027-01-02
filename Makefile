@@ -33,8 +33,18 @@ test/unit-short: ## run unit tests without network-dependent tests
 test/e2e: env ## run integration tests (requires Bitbucket credentials)
 	go test -v ./tests
 
-test/swagger: ## run integration tests against swagger mock server
-	env BITBUCKET_API_BASE_URL=http://0.0.0.0:4010 go test -v ./tests
+test/swagger: ## run integration tests against swagger mock server (start it with test/swagger/server)
+	env BITBUCKET_API_BASE_URL=http://0.0.0.0:4010 BITBUCKET_TEST_MOCK=1 \
+		BITBUCKET_TEST_USERNAME=mock-user BITBUCKET_TEST_PASSWORD=mock-password \
+		BITBUCKET_TEST_OWNER=mock-owner BITBUCKET_TEST_REPOSLUG=mock-repo \
+		BITBUCKET_TEST_ACCESS_TOKEN=mock-token \
+		go test -v -count=1 ./tests/...
+
+test/swagger/server: ## start the swagger mock server on port 4010 (requires Docker)
+	mkdir -p tests/.mock
+	go run ./tests/mockspec https://bitbucket.org/api/swagger.json > tests/.mock/swagger.json
+	docker run --rm --init -p 4010:4010 -v "$(CURDIR)/tests/.mock:/spec:ro" \
+		stoplight/prism:3 mock -h 0.0.0.0 /spec/swagger.json
 
 test/mock: ## run interface mock tests
 	go test -v ./mock_tests
@@ -47,4 +57,4 @@ test/coverage: ## run unit tests with coverage report
 help: ## print this help
 	@grep -E '^[a-zA-Z_/]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: build test test/ci test/unit test/unit-short test/e2e test/swagger test/mock test/coverage help
+.PHONY: build test test/ci test/unit test/unit-short test/e2e test/swagger test/swagger/server test/mock test/coverage help

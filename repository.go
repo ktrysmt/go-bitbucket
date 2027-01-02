@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/ioutil"
 	"net/url"
+	"reflect"
 	"strconv"
 	"strings"
 	"time"
@@ -268,7 +269,31 @@ type UserPermissions struct {
 	UserPermissions []UserPermission
 }
 
-var stringToTimeHookFunc = mapstructure.StringToTimeHookFunc("2006-01-02T15:04:05.000000+00:00")
+// stringToTimeHookFunc decodes RFC 3339 timestamps, with or without fractional
+// seconds, into UTC times.
+func stringToTimeHookFunc(from reflect.Type, to reflect.Type, data interface{}) (interface{}, error) {
+	if from.Kind() != reflect.String || to != reflect.TypeOf(time.Time{}) {
+		return data, nil
+	}
+	parsed, err := time.Parse(time.RFC3339, data.(string))
+	if err != nil {
+		return nil, err
+	}
+	return parsed.UTC(), nil
+}
+
+// decodeWithTime is mapstructure.Decode for results that hold a Repository,
+// whose timestamps are time.Time.
+func decodeWithTime(input, result interface{}) error {
+	decoder, err := mapstructure.NewDecoder(&mapstructure.DecoderConfig{
+		Result:     result,
+		DecodeHook: stringToTimeHookFunc,
+	})
+	if err != nil {
+		return err
+	}
+	return decoder.Decode(input)
+}
 
 // attachClient wires the API client onto the Repository (and its Parent, if any)
 // so that methods invoked on the returned value do not panic with a nil client.
@@ -798,7 +823,7 @@ func (r *Repository) ListPipelineVariables(opt *RepositoryPipelineVariablesOptio
 		params.Add("max_depth", strconv.Itoa(opt.MaxDepth))
 	}
 
-	urlStr := r.c.requestUrl("/repositories/%s/%s/pipelines_config/variables/?%s", opt.Owner, opt.RepoSlug, params.Encode())
+	urlStr := r.c.requestUrl("/repositories/%s/%s/pipelines_config/variables?%s", opt.Owner, opt.RepoSlug, params.Encode())
 	response, err := r.c.executeRaw("GET", urlStr, "")
 	if err != nil {
 		return nil, err
@@ -816,7 +841,7 @@ func (r *Repository) AddPipelineVariable(rpvo *RepositoryPipelineVariableOptions
 	if err != nil {
 		return nil, err
 	}
-	urlStr := r.c.requestUrl("/repositories/%s/%s/pipelines_config/variables/", rpvo.Owner, rpvo.RepoSlug)
+	urlStr := r.c.requestUrl("/repositories/%s/%s/pipelines_config/variables", rpvo.Owner, rpvo.RepoSlug)
 
 	response, err := r.c.executeWithContext("POST", urlStr, data, rpvo.ctx)
 	if err != nil {
@@ -909,7 +934,7 @@ func (r *Repository) BranchingModel(rbmo *RepositoryBranchingModelOptions) (*Bra
 }
 
 func (r *Repository) ListEnvironments(opt *RepositoryEnvironmentsOptions) (*Environments, error) {
-	urlStr := r.c.requestUrl("/repositories/%s/%s/environments/", opt.Owner, opt.RepoSlug)
+	urlStr := r.c.requestUrl("/repositories/%s/%s/environments", opt.Owner, opt.RepoSlug)
 	res, err := r.c.executeRaw("GET", urlStr, "")
 	if err != nil {
 		return nil, err
@@ -929,7 +954,7 @@ func (r *Repository) AddEnvironment(opt *RepositoryEnvironmentOptions) (*Environ
 	if err != nil {
 		return nil, err
 	}
-	urlStr := r.c.requestUrl("/repositories/%s/%s/environments/", opt.Owner, opt.RepoSlug)
+	urlStr := r.c.requestUrl("/repositories/%s/%s/environments", opt.Owner, opt.RepoSlug)
 	res, err := r.c.executeWithContext("POST", urlStr, body, opt.ctx)
 	if err != nil {
 		return nil, err
@@ -1323,15 +1348,7 @@ func decodeRepository(repoResponse interface{}) (*Repository, error) {
 	}
 
 	var repository = new(Repository)
-	decoder, err := mapstructure.NewDecoder(&mapstructure.DecoderConfig{
-		Metadata:   nil,
-		Result:     repository,
-		DecodeHook: stringToTimeHookFunc,
-	})
-	if err != nil {
-		return nil, err
-	}
-	err = decoder.Decode(repoMap)
+	err := decodeWithTime(repoMap, repository)
 	if err != nil {
 		return nil, err
 	}
@@ -1546,7 +1563,7 @@ func decodePipelineRepository(repoResponse interface{}) (*Pipeline, error) {
 	}
 
 	var pipeline = new(Pipeline)
-	err := mapstructure.Decode(repoMap, pipeline)
+	err := decodeWithTime(repoMap, pipeline)
 	if err != nil {
 		return nil, err
 	}

@@ -45,7 +45,7 @@ func TestAddGetandDeletePipelineVariableAccessWithTokenBaseUrlCaCert(t *testing.
 		t.Fatal(err)
 		assert.Nilf(t, err, "expected no error returned, but got %v", err)
 	}
-	assert.Equal(t, client0.GetApiBaseURL(), expectedBaseUrlStr)
+	assert.Equal(t, client0.GetApiBaseURL(), baseUrlStrEnv)
 	assert.Equal(t, client1.GetApiBaseURL(), expectedBaseUrlStr)
 
 	variable := &bitbucket.RepositoryPipelineVariableOptions{

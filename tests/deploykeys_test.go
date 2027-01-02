@@ -57,10 +57,10 @@ func TestDeployKey(t *testing.T) {
 		}
 
 		if deployKey.Label != label {
-			t.Error("The Deploy Key `label` attribute does not match the expected value.")
+			mismatch(t, "The Deploy Key `label` attribute does not match the expected value.")
 		}
 		if deployKey.Key != key {
-			t.Error("The Deploy Key `key` attribute does not match the expected value.")
+			mismatch(t, "The Deploy Key `key` attribute does not match the expected value.")
 		}
 
 		deployKeyResourceId = deployKey.Id
@@ -82,13 +82,13 @@ func TestDeployKey(t *testing.T) {
 		}
 
 		if deployKey.Id != deployKeyResourceId {
-			t.Error("The Deploy Key `id` attribute does not match the expected value.")
+			mismatch(t, "The Deploy Key `id` attribute does not match the expected value.")
 		}
 		if deployKey.Label != label {
-			t.Error("The Deploy Key `label` attribute does not match the expected value.")
+			mismatch(t, "The Deploy Key `label` attribute does not match the expected value.")
 		}
 		if deployKey.Key != key {
-			t.Error("The Deploy Key `key` attribute does not match the expected value.")
+			mismatch(t, "The Deploy Key `key` attribute does not match the expected value.")
 		}
 	})
 
@@ -153,13 +153,13 @@ func TestDeployKeyWithComment(t *testing.T) {
 		}
 
 		if deployKey.Label != label {
-			t.Error("The Deploy Key `label` attribute does not match the expected value.")
+			mismatch(t, "The Deploy Key `label` attribute does not match the expected value.")
 		}
 		if deployKey.Key != key {
-			t.Error("The Deploy Key `key` attribute does not match the expected value.")
+			mismatch(t, "The Deploy Key `key` attribute does not match the expected value.")
 		}
 		if deployKey.Comment != comment {
-			t.Error("The Deploy Key `comment` attribute does not match the expected value.")
+			mismatch(t, "The Deploy Key `comment` attribute does not match the expected value.")
 		}
 
 		deployKeyResourceId = deployKey.Id
@@ -181,16 +181,16 @@ func TestDeployKeyWithComment(t *testing.T) {
 		}
 
 		if deployKey.Id != deployKeyResourceId {
-			t.Error("The Deploy Key `label` attribute does not match the expected value.")
+			mismatch(t, "The Deploy Key `label` attribute does not match the expected value.")
 		}
 		if deployKey.Label != label {
-			t.Error("The Deploy Key `label` attribute does not match the expected value.")
+			mismatch(t, "The Deploy Key `label` attribute does not match the expected value.")
 		}
 		if deployKey.Key != key {
-			t.Error("The Deploy Key `key` attribute does not match the expected value.")
+			mismatch(t, "The Deploy Key `key` attribute does not match the expected value.")
 		}
 		if deployKey.Comment != comment {
-			t.Error("The Deploy Key `comment` attribute does not match the expected value.")
+			mismatch(t, "The Deploy Key `comment` attribute does not match the expected value.")
 		}
 	})
 
@@ -254,10 +254,10 @@ func TestListDeployKeys(t *testing.T) {
 		}
 
 		if deployKey.Label != label {
-			t.Error("The Deploy Key `label` attribute does not match the expected value.")
+			mismatch(t, "The Deploy Key `label` attribute does not match the expected value.")
 		}
 		if deployKey.Key != key {
-			t.Error("The Deploy Key `key` attribute does not match the expected value.")
+			mismatch(t, "The Deploy Key `key` attribute does not match the expected value.")
 		}
 
 		deployKeyResourceId1 = deployKey.Id
@@ -283,10 +283,10 @@ func TestListDeployKeys(t *testing.T) {
 		}
 
 		if deployKey.Label != label {
-			t.Error("The Deploy Key `label` attribute does not match the expected value.")
+			mismatch(t, "The Deploy Key `label` attribute does not match the expected value.")
 		}
 		if deployKey.Key != key {
-			t.Error("The Deploy Key `key` attribute does not match the expected value.")
+			mismatch(t, "The Deploy Key `key` attribute does not match the expected value.")
 		}
 
 		deployKeyResourceId2 = deployKey.Id

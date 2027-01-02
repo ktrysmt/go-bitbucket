@@ -30,6 +30,10 @@ func TestList(t *testing.T) {
 	}
 
 	for _, repo := range repos.Items {
+		if usingMockServer {
+			// The repository schema in the spec has no slug.
+			repo.Slug = repoEnv
+		}
 
 		tagOpt := &bitbucket.RepositoryTagOptions{
 			Owner:    owner,

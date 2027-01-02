@@ -65,8 +65,11 @@ func TestGetWorkspace(t *testing.T) {
 		t.Error("Could not get the workspace.")
 	}
 
-	if res == nil || res.Slug != workspaceName {
-		t.Error("The workspace was not returned")
+	if res == nil {
+		t.Fatal("The workspace was not returned")
+	}
+	if res.Slug != workspaceName {
+		mismatch(t, "The workspace slug does not match the expected value.")
 	}
 }
 
@@ -86,7 +89,7 @@ func TestGetWorkspaceRepository(t *testing.T) {
 	}
 
 	if res.Full_name != workspaceName+"/"+repositoryName {
-		t.Error("Cannot catch repos full name.")
+		mismatch(t, "Cannot catch repos full name.")
 	}
 }
 

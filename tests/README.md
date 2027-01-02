@@ -14,10 +14,17 @@ Please refer to [../README.md](../README.md).
 
 Run in a shell terminal:
 ```
-docker run --rm -it -p 4010:4010 stoplight/prism:3 mock -h 0.0.0.0 https://bitbucket.org/api/swagger.json
+make test/swagger/server
 ```
+
+This adjusts Bitbucket's Swagger document with [mockspec](./mockspec/main.go) and serves the result with Prism.
+Prism 3 cannot serve the original document: it answers 500 for schemas with circular references.
 
 Then in another shell terminal session run:
 ```
 make test/swagger
 ```
+
+No Bitbucket credentials are needed. Prism validates each request, but always answers with the fixed samples of the
+Swagger document. So in these runs, a response that does not reflect what the test sent is logged, not reported as a
+failure (see `mismatch` in [test_setup.go](./test_setup.go)).

@@ -16,7 +16,21 @@ var (
 	repoEnv        = os.Getenv("BITBUCKET_TEST_REPOSLUG")
 	accessTokenEnv = os.Getenv("BITBUCKET_TEST_ACCESS_TOKEN")
 	baseUrlStrEnv  = os.Getenv("BITBUCKET_API_BASE_URL")
+	// usingMockServer is set by "make test/swagger". The mock server validates
+	// each request, but always answers with the fixed samples of the spec.
+	usingMockServer = os.Getenv("BITBUCKET_TEST_MOCK") != ""
 )
+
+// mismatch reports a response that does not reflect what the test sent or
+// created. The mock server cannot reflect it, so there it is only logged.
+func mismatch(t *testing.T, args ...interface{}) {
+	t.Helper()
+	if usingMockServer {
+		t.Log(append([]interface{}{"ignored with the mock server:"}, args...)...)
+		return
+	}
+	t.Error(args...)
+}
 
 func checkOwnerRepoSet(t *testing.T) error {
 	if ownerEnv == "" {

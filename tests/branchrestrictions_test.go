@@ -30,7 +30,7 @@ func TestBranchRestrictionsKindPush(t *testing.T) {
 			t.Fatal(err)
 		}
 		if res.Kind != "push" {
-			t.Error("did not match branchrestriction kind")
+			mismatch(t, "did not match branchrestriction kind")
 		}
 		pushRestrictionID = res.ID
 	})
@@ -69,7 +69,7 @@ func TestBranchRestrictionsKindRequirePassingBuilds(t *testing.T) {
 			t.Fatal(err)
 		}
 		if res.Kind != "require_passing_builds_to_merge" {
-			t.Error("did not match branchrestriction kind")
+			mismatch(t, "did not match branchrestriction kind")
 		}
 		pushRestrictionID = res.ID
 	})
@@ -148,7 +148,7 @@ func TestBranchRestrictionsGets(t *testing.T) {
 
 		values := responseMap["values"].([]interface{})
 		if len(values) != expectedNumberOfRestrictions {
-			t.Error(fmt.Errorf("Expected %d branch restrictions but got %d. Response: %v", expectedNumberOfRestrictions, len(values), res))
+			mismatch(t, fmt.Errorf("Expected %d branch restrictions but got %d. Response: %v", expectedNumberOfRestrictions, len(values), res))
 			return
 		}
 	})
